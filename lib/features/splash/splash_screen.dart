@@ -4,19 +4,19 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../core/routes/app_routes.dart';
 import '../../core/theme/app_theme.dart';
 
-class SplashView extends StatefulWidget {
-  const SplashView({super.key});
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
 
   @override
-  State<SplashView> createState() => _SplashViewState();
+  State<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashViewState extends State<SplashView> {
+class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
 
-    Timer(const Duration(seconds: 666), () {
+    Timer(const Duration(seconds: 3), () {
       if (mounted) {
         Navigator.pushReplacementNamed(context, AppRoutes.onboarding);
       }
@@ -32,8 +32,8 @@ class _SplashViewState extends State<SplashView> {
           Center(
             child: Image.asset(
               'assets/images/splash_logo.png',
-              width: 120.w,
-              height: 120.h,
+              width: 200.w,
+              height: 200.h,
               fit: BoxFit.contain,
             ),
           ),

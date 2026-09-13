@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import '../../features/splash/splash_view.dart';
+import 'package:movies_app/features/auth/login_screen.dart';
+import 'package:movies_app/features/splash/splash_screen.dart';
+import '../../features/onboarding/onboarding_view.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -11,7 +13,11 @@ class AppRoutes {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case splash:
-        return MaterialPageRoute(builder: (_) => const SplashView());
+        return MaterialPageRoute(builder: (_) => const SplashScreen());
+      case onboarding:
+        return MaterialPageRoute(builder: (_) => const OnboardingView());
+      case login:
+        return MaterialPageRoute(builder: (_) => const LoginScreen());
       default:
         return MaterialPageRoute(
           builder: (_) =>
