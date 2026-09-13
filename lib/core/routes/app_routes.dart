@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../features/splash/splash_view.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -10,10 +11,7 @@ class AppRoutes {
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case splash:
-        return MaterialPageRoute(
-          builder: (_) =>
-              const Scaffold(body: Center(child: Text('Splash Screen'))),
-        );
+        return MaterialPageRoute(builder: (_) => const SplashView());
       default:
         return MaterialPageRoute(
           builder: (_) =>
