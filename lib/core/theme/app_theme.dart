@@ -90,6 +90,11 @@ class AppStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.yellow,
   );
+  static TextStyle font16WhiteMedium = GoogleFonts.inter(
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textWhite,
+  );
 }
 
 class AppTheme {
@@ -113,6 +118,38 @@ class AppTheme {
         bodyMedium: AppStyles.font15WhiteRegularRoboto,
         bodySmall: AppStyles.font14WhiteRegular,
         labelLarge: AppStyles.font20BlackSemiBold,
+        labelMedium: AppStyles.font16WhiteMedium,
+        labelSmall: AppStyles.font14YellowMedium,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        hintStyle: AppStyles.font15WhiteRegularRoboto,
+        labelStyle: AppStyles.font15WhiteRegularRoboto,
+        filled: true,
+        fillColor: AppColors.cardDark,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: AppColors.cardDark,
+          ),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide:const BorderSide(color: AppColors.cardDark),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: AppColors.cardDark),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: AppColors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: AppColors.red),
+        ),
+        
+
+        
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.secondaryDark,
