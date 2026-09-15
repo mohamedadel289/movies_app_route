@@ -7,6 +7,9 @@ import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/default_elevatedbutton.dart';
 import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
+import 'package:movies_app/features/models/user_model.dart';
+import 'package:movies_app/features/provider/user_provider.dart';
+import 'package:provider/provider.dart';
 
 class AvatarModel {
   final String title;
@@ -310,13 +313,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
           password: passwordController.text,
           phone: PhoneController.text,
         )
-        .then(((User) => Navigator.of(context).pushNamed('/login')))
-        .catchError((error) {
-          String? errorMessage;
-          if (error is FirebaseAuthException) {
-            errorMessage = error.message;
-          } 
-          UiUtils.showErrorMessage(errorMessage);
-        });
+       
+        .then((user) {
+            Provider.of<UserProvider>(context, listen: false).updateUser(user);
+          
+            Navigator.of(context).pushNamed('/login');
+          })
+          .catchError((error) {
+            String? errorMessage;
+            if (error is FirebaseAuthException) {
+              errorMessage = error.message;
+            }
+            UiUtils.showErrorMessage(errorMessage);
+          });
   }
 }

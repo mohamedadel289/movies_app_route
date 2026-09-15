@@ -7,6 +7,8 @@ import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/default_elevatedbutton.dart';
 import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
+import 'package:movies_app/features/provider/user_provider.dart';
+import 'package:provider/provider.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -230,17 +232,21 @@ class _LoginScreenState extends State<LoginScreen> {
   void login() {
     if (formKey.currentState!.validate()) {
       FirebaseServices.login(
-        email: emailController.text,
-        password: passwordController.text,
-      ).then((User) {
-        Navigator.of(context).pushReplacementNamed('/home');
-      }).catchError((error) {
-        String? errorMessage;
-        if (error is FirebaseAuthException) {
-          errorMessage = error.message;
-        }
-        UiUtils.showErrorMessage(errorMessage);
-      });
+            email: emailController.text,
+            password: passwordController.text,
+          )
+          .then((user) {
+            Provider.of<UserProvider>(context, listen: false).updateUser(user);
+          
+            Navigator.of(context).pushNamed('/home');
+          })
+          .catchError((error) {
+            String? errorMessage;
+            if (error is FirebaseAuthException) {
+              errorMessage = error.message;
+            }
+            UiUtils.showErrorMessage(errorMessage);
+          });
     }
   }
 }
