@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../core/theme/app_theme.dart';
+import '../browse/browse_screen.dart';
 import '../profile/profile_screen.dart';
+import '../search/search_screen.dart';
 import 'bottom_nav_bar.dart';
 
 class MainLayout extends StatefulWidget {
@@ -19,16 +21,8 @@ class _MainLayoutState extends State<MainLayout> {
         child: Text('Home', style: TextStyle(color: Colors.white)),
       ),
     ),
-    Scaffold(
-      body: Center(
-        child: Text('Search', style: TextStyle(color: Colors.white)),
-      ),
-    ),
-    Scaffold(
-      body: Center(
-        child: Text('Browse', style: TextStyle(color: Colors.white)),
-      ),
-    ),
+    SearchScreen(),
+    BrowseScreen(),
     ProfileScreen(),
   ];
 

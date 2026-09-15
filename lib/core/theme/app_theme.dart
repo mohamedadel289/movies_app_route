@@ -24,72 +24,73 @@ class AppColors {
 
 class AppStyles {
   // Onboarding Main Title (36px, w500, Inter)
-  static TextStyle font36WhiteMedium = GoogleFonts.inter(
-    fontSize: 36.sp,
-    fontWeight: FontWeight.w500,
-    color: AppColors.textWhite,
-    height: 1.0,
-  );
+   static TextStyle get font36WhiteMedium => GoogleFonts.inter(
+        fontSize: 36.sp,
+        fontWeight: FontWeight.w500,
+        color: AppColors.textWhite,
+        height: 1.0,
+      );
 
   // Section / Page Title (24px, w700 Bold, Inter)
-  static TextStyle font24WhiteBold = GoogleFonts.inter(
-    fontSize: 24.sp,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textWhite,
-    height: 1.0,
-  );
+  static TextStyle get font24WhiteBold => GoogleFonts.inter(
+        fontSize: 24.sp,
+        fontWeight: FontWeight.w700,
+        color: AppColors.textWhite,
+        height: 1.0,
+      );
 
   // Buttons: Explore Now, Next, Back (20px, w600 SemiBold, Inter)
-  static TextStyle font20BlackSemiBold = GoogleFonts.inter(
-    fontSize: 20.sp,
-    fontWeight: FontWeight.w600,
-    color: AppColors.primaryDark,
-    height: 1.0,
-  );
+  static TextStyle get font20BlackSemiBold => GoogleFonts.inter(
+        fontSize: 20.sp,
+        fontWeight: FontWeight.w600,
+        color: AppColors.primaryDark,
+        height: 1.0,
+      );
 
-  static TextStyle font20WhiteSemiBold = GoogleFonts.inter(
-    fontSize: 20.sp,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textWhite,
-    height: 1.0,
-  );
+  static TextStyle get font20WhiteSemiBold => GoogleFonts.inter(
+        fontSize: 20.sp,
+        fontWeight: FontWeight.w600,
+        color: AppColors.textWhite,
+        height: 1.0,
+      );
 
   // Onboarding Subtitle / Description (20px, w400 Regular, Inter, 60% White)
-  static TextStyle font20White60Regular = GoogleFonts.inter(
-    fontSize: 20.sp,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textWhite60,
-    height: 1.6,
-  );
+ static TextStyle get font20White60Regular => GoogleFonts.inter(
+        fontSize: 20.sp,
+        fontWeight: FontWeight.w400,
+        color: AppColors.textWhite60,
+        height: 1.6,
+      );
 
   // Onboarding Subtitle Variant (100% line height)
-  static TextStyle font20WhiteRegular = GoogleFonts.inter(
-    fontSize: 20.sp,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textWhite,
-    height: 1.0,
-  );
+ static TextStyle get font20WhiteRegular => GoogleFonts.inter(
+        fontSize: 20.sp,
+        fontWeight: FontWeight.w400,
+        color: AppColors.textWhite,
+        height: 1.0,
+      );
 
   // Inputs & TextFields (15px, w400 Regular, Roboto)
-  static TextStyle font15WhiteRegularRoboto = GoogleFonts.roboto(
-    fontSize: 15.sp,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textWhite,
-    height: 1.2,
-  );
+  static TextStyle get font15WhiteRegularRoboto => GoogleFonts.roboto(
+        fontSize: 15.sp,
+        fontWeight: FontWeight.w400,
+        color: AppColors.textWhite,
+        height: 1.2,
+      );
 
   // Tabs: Adventure, Watch List (14px - 16px, Regular/Medium, Inter)
-  static TextStyle font14WhiteRegular = GoogleFonts.inter(
-    fontSize: 14.sp,
-    fontWeight: FontWeight.w400,
-    color: AppColors.textWhite,
-  );
+  static TextStyle get font14WhiteRegular => GoogleFonts.inter(
+        fontSize: 14.sp,
+        fontWeight: FontWeight.w400,
+        color: AppColors.textWhite,
+      );
 
-  static TextStyle font14YellowMedium = GoogleFonts.inter(
-    fontSize: 14.sp,
-    fontWeight: FontWeight.w500,
-    color: AppColors.yellow,
-  );
+
+  static TextStyle get font14YellowMedium => GoogleFonts.inter(
+        fontSize: 14.sp,
+        fontWeight: FontWeight.w500,
+        color: AppColors.yellow,
+      );
 }
 
 class AppTheme {
