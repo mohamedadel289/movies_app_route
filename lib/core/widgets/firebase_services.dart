@@ -37,4 +37,9 @@ class FirebaseServices {
       DocumentSnapshot<UserModel> userDoc = await usersCollection.doc(credential.user!.uid).get();
       return userDoc.data()!;
   }
+  static Future<void> forgetPassword({
+    required String email,
+  }) async {
+    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+  }
   }
