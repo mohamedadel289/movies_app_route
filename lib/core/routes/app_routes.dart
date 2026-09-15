@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:movies_app/features/auth/login_screen.dart';
 import 'package:movies_app/features/auth/register_screen.dart';
-import 'package:movies_app/features/splash/splash_screen.dart';
-import '../../features/onboarding/onboarding_view.dart';
 
 class AppRoutes {
   static const String splash = '/';

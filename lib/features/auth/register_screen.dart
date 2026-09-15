@@ -105,7 +105,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 fit: BoxFit.cover,
                               ),
                             ),
-                            SizedBox(height: 8.0),
+                            const SizedBox(height: 8.0),
                             Text(
                               avatars[index].title,
                               
@@ -126,7 +126,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   },
                 ),
               ),
-               SizedBox(height: 15),
+               const SizedBox(height: 15),
               DefualtTextFormFiled(
                 controller: nameController,
                 hintText: 'Name',
@@ -138,7 +138,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   return null;
                 },
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
              DefualtTextFormFiled(
                 controller: emailController,
                 hintText: 'Email',
@@ -150,7 +150,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   return null;
                 },
               ),
-               SizedBox(height: 15),
+               const SizedBox(height: 15),
               DefualtTextFormFiled(
                 controller: passwordController,
                 hintText: 'Password',
@@ -163,7 +163,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   return null;
                 },
               ),
-               SizedBox(height: 15),
+               const SizedBox(height: 15),
               DefualtTextFormFiled(
                 controller: confirmPasswordController,
                 hintText: 'Confirm Password',
@@ -179,7 +179,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   return null;
                 },
               ),
-               SizedBox(height: 15),
+               const SizedBox(height: 15),
               DefualtTextFormFiled(
                 controller: PhoneController,
                 hintText: 'Phone',
@@ -191,7 +191,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   return null;
                 },
               ),
-              SizedBox(height: 15),
+              const SizedBox(height: 15),
                 Defaultelevatedbutton(
                     title: 'Create Account',
                     onPressed: () {

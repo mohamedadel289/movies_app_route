@@ -11,7 +11,7 @@ class DefualtTextFormFiled extends StatefulWidget {
   void Function(String)? onChanged;
   int maxLines;
 
-  DefualtTextFormFiled({
+  DefualtTextFormFiled({super.key, 
     required this.hintText,
     this.controller,
     this.suffixIcon,
