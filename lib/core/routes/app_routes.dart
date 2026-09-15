@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:movies_app/features/auth/Forget_password.dart';
 import 'package:movies_app/features/auth/login_screen.dart';
 import 'package:movies_app/features/auth/register_screen.dart';
 
@@ -8,6 +9,7 @@ class AppRoutes {
   static const String login = '/login';
   static const String register = '/register';
   static const String home = '/home';
+  static const String forgetpassword = '/forget_password';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
@@ -19,6 +21,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const LoginScreen());
         case register:
         return MaterialPageRoute(builder: (_) =>  RegisterScreen());
+        case forgetpassword:
+        return MaterialPageRoute(builder: (_) =>  const ForgetPassword());
       default:
         return MaterialPageRoute(
           builder: (_) =>
