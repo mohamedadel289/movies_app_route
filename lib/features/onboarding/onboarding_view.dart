@@ -125,8 +125,9 @@ class _OnboardingViewState extends State<OnboardingView> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-                    AppColors.primaryDark.withOpacity(0.2),
-                    AppColors.primaryDark.withOpacity(0.85),
+
+                    AppColors.primaryDark.withValues(alpha: 0.2),
+                    AppColors.primaryDark.withValues(alpha: 0.85),
                     AppColors.primaryDark,
                   ],
                   stops: const [0.3, 0.55, 0.75, 1.0],
