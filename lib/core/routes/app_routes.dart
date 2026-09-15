@@ -14,7 +14,7 @@ class AppRoutes {
   static const String home = '/home';
   static const String profile = '/profile';
   static const String movieDetails = '/movie_details';
-  static const String forgetpassword = '/forget_password';
+  static const String forgetPassword = '/forget_password';
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case splash:
@@ -23,11 +23,11 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const OnboardingView());
       case login:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
-        case register:
-        return MaterialPageRoute(builder: (_) =>  RegisterScreen());
-        case forgetpassword:
-        return MaterialPageRoute(builder: (_) =>  const ForgetPassword());
-        case home:
+      case register:
+        return MaterialPageRoute(builder: (_) => RegisterScreen());
+      case forgetPassword:
+        return MaterialPageRoute(builder: (_) => const ForgetPassword());
+      case home:
         return MaterialPageRoute(builder: (_) => const MainLayout());
       default:
         return MaterialPageRoute(
