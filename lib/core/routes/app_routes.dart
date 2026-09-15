@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movies_app/features/auth/Forget_password.dart';
 import 'package:movies_app/features/auth/login_screen.dart';
 import 'package:movies_app/features/auth/register_screen.dart';
+import 'package:movies_app/features/home/main_layout.dart';
 import 'package:movies_app/features/onboarding/onboarding_view.dart';
 import 'package:movies_app/features/splash/splash_screen.dart';
 
@@ -26,6 +27,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) =>  RegisterScreen());
         case forgetpassword:
         return MaterialPageRoute(builder: (_) =>  const ForgetPassword());
+        case home:
+        return MaterialPageRoute(builder: (_) => const MainLayout());
       default:
         return MaterialPageRoute(
           builder: (_) =>

@@ -29,7 +29,7 @@ class _ForgetPasswordState extends State<ForgetPassword> {
         ),
       ),
       body: Padding(
-        padding: EdgeInsetsGeometry.symmetric(horizontal: 16.0),
+        padding: const EdgeInsetsGeometry.symmetric(horizontal: 16.0),
         child: Form(
           key: formKey,
           child: Column(

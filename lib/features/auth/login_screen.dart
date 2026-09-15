@@ -1,9 +1,12 @@
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:movies_app/core/theme/app_theme.dart';
+import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/default_elevatedbutton.dart';
 import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
+import 'package:movies_app/core/widgets/firebase_services.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -23,6 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
     passwordController.dispose();
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     ThemeData theme = Theme.of(context);
@@ -86,7 +90,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     title: 'Login',
                     onPressed: () {
                       if (formKey.currentState!.validate()) {
-                       
+                        login();
+                        setState(() {});
                       }
                     },
                   ),
@@ -107,7 +112,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           padding: EdgeInsets.zero,
                           tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
-                        onPressed: ()=> Navigator.of(context).pushReplacementNamed('/register'),
+                        onPressed: () => Navigator.of(
+                          context,
+                        ).pushReplacementNamed('/register'),
                         child: Text(
                           'Create One',
                           style: theme.textTheme.labelSmall?.copyWith(
@@ -218,5 +225,22 @@ class _LoginScreenState extends State<LoginScreen> {
         ),
       ),
     );
+  }
+
+  void login() {
+    if (formKey.currentState!.validate()) {
+      FirebaseServices.login(
+        email: emailController.text,
+        password: passwordController.text,
+      ).then((User) {
+        Navigator.of(context).pushReplacementNamed('/home');
+      }).catchError((error) {
+        String? errorMessage;
+        if (error is FirebaseAuthException) {
+          errorMessage = error.message;
+        }
+        UiUtils.showErrorMessage(errorMessage);
+      });
+    }
   }
 }
