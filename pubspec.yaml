@@ -38,10 +38,7 @@ dependencies:
   cached_network_image: ^3.3.1
   google_fonts: ^6.1.0
   flutter_svg: ^2.3.0
-<<<<<<< HEAD
   animated_toggle_switch: ^0.8.7
-=======
->>>>>>> 43cd407f5aaa766858796093d3dd100c18ffdc5d
 
 dev_dependencies:
   flutter_test:

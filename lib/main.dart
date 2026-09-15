@@ -22,7 +22,7 @@ class MoviesApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           title: 'Movies App',
           theme: AppTheme.darkTheme,
-          initialRoute: AppRoutes.login,
+          initialRoute: AppRoutes.splash,
           onGenerateRoute: AppRoutes.onGenerateRoute,
         );
       },

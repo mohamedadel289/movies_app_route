@@ -55,7 +55,7 @@ class AvatarPickerBottomSheet extends StatelessWidget {
             child: Container(
               decoration: BoxDecoration(
                 color: isSelected
-                    ? AppColors.yellow.withOpacity(0.3)
+                    ? AppColors.yellow.withValues(alpha: 0.3)
                     : Colors.transparent,
                 borderRadius: BorderRadius.circular(16.r),
                 border: Border.all(
