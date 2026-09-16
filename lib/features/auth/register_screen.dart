@@ -1,4 +1,3 @@
-
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -7,7 +6,6 @@ import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/default_elevatedbutton.dart';
 import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
-import 'package:movies_app/features/models/user_model.dart';
 import 'package:movies_app/features/provider/user_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -18,6 +16,7 @@ class AvatarModel {
   AvatarModel({required this.title, required this.imagePath});
 }
 
+// ignore: must_be_immutable
 class RegisterScreen extends StatefulWidget {
   String? Title;
   Image? avatarImage;
@@ -129,7 +128,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ClipOval(
                                 child: Image.asset(
                                   avatars[index].imagePath,
-                                  width: MediaQuery.of(context).size.width * 0.36,
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.36,
                                   height:
                                       MediaQuery.of(context).size.width * 0.36,
                                   fit: BoxFit.cover,
@@ -138,7 +138,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               const SizedBox(height: 8.0),
                               Text(
                                 avatars[index].title,
-            
+
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: isSelectedAvatar
@@ -226,8 +226,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   title: 'Create Account',
                   onPressed: () {
                     if (formKey.currentState!.validate()) {
-                      register(
-                      );
+                      register();
                       setState(() {});
                     }
                   },
@@ -267,7 +266,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     second: true,
                     spacing: 0.0,
                     height: 50.0,
-            
+
                     indicatorSize: const Size(55, 50),
                     style: const ToggleStyle(
                       borderColor: AppColors.yellow,
@@ -290,7 +289,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         fit: BoxFit.cover,
                       ),
                     ),
-            
+
                     onChanged: (index) {
                       isArabic = index;
                       setState(() {});
@@ -312,19 +311,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
           email: emailController.text,
           password: passwordController.text,
           phone: PhoneController.text,
+          avatarId: currentAvatarIndex + 1, // السطر المضاف هنا
         )
-       
         .then((user) {
-            Provider.of<UserProvider>(context, listen: false).updateUser(user);
-          
-            Navigator.of(context).pushNamed('/login');
-          })
-          .catchError((error) {
-            String? errorMessage;
-            if (error is FirebaseAuthException) {
-              errorMessage = error.message;
-            }
-            UiUtils.showErrorMessage(errorMessage);
-          });
+          Provider.of<UserProvider>(context, listen: false).updateUser(user);
+          Navigator.of(context).pushNamed('/login');
+        })
+        .catchError((error) {
+          String? errorMessage;
+          if (error is FirebaseAuthException) {
+            errorMessage = error.message;
+          }
+          UiUtils.showErrorMessage(errorMessage);
+        });
   }
 }

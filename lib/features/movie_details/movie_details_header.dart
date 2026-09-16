@@ -1,15 +1,20 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:movies_app/core/models/movie.dart';
+import 'package:movies_app/core/widgets/firebase_services.dart';
 import '../../core/theme/app_theme.dart';
 
 class MovieDetailsHeader extends StatelessWidget {
   final VoidCallback onWatchPressed;
   final VoidCallback onPlayPressed;
+  final Movie movie;
 
   const MovieDetailsHeader({
     super.key,
     required this.onWatchPressed,
     required this.onPlayPressed,
+    required this.movie,
   });
 
   @override
@@ -67,12 +72,32 @@ class MovieDetailsHeader extends StatelessWidget {
                       ),
                       onPressed: () => Navigator.pop(context),
                     ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.bookmark,
-                        color: AppColors.textWhite,
-                      ),
-                      onPressed: () {},
+                    StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                      stream: FirebaseServices.getUserStream(),
+                      builder: (context, snapshot) {
+                        final data = snapshot.data?.data() ?? {};
+                        final List watchlist = data['watchlist'] ?? [];
+
+                        final bool isFavorite = watchlist.any(
+                          (m) => m['id'] == movie.id.toString(),
+                        );
+
+                        return IconButton(
+                          icon: Icon(
+                            isFavorite ? Icons.bookmark : Icons.bookmark_border,
+                            color: isFavorite ? AppColors.yellow : Colors.white,
+                            size: 28,
+                          ),
+                          onPressed: () async {
+                            await FirebaseServices.toggleWatchlist({
+                              'id': movie.id.toString(),
+                              'title': movie.title,
+                              'poster': movie.posterUrl,
+                              'rating': movie.rating,
+                            });
+                          },
+                        );
+                      },
                     ),
                   ],
                 ),

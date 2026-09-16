@@ -3,8 +3,10 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:movies_app/features/models/user_model.dart';
 
 class FirebaseServices {
-  static CollectionReference<UserModel> getCollection() => FirebaseFirestore
-      .instance
+  static final FirebaseAuth _auth = FirebaseAuth.instance;
+  static final FirebaseFirestore _firestore = FirebaseFirestore.instance;
+
+  static CollectionReference<UserModel> getCollection() => _firestore
       .collection('users')
       .withConverter(
         fromFirestore: (snapshot, _) => UserModel.fromJson(snapshot.data()!),
@@ -16,30 +18,115 @@ class FirebaseServices {
     required String email,
     required String password,
     String? phone,
+    int avatarId = 1,
   }) async {
-    UserCredential credential = await FirebaseAuth.instance
-        .createUserWithEmailAndPassword(email: email, password: password);
-    CollectionReference<UserModel> usersCollection = getCollection();
-    UserModel user = UserModel(id: credential.user!.uid, name: name, email: email, phone: phone);
-   await usersCollection.doc(credential.user!.uid).set(user);
-   return user;
+    UserCredential credential = await _auth.createUserWithEmailAndPassword(
+      email: email,
+      password: password,
+    );
+
+    UserModel user = UserModel(
+      id: credential.user!.uid,
+      name: name,
+      email: email,
+      phone: phone ?? '',
+      avatarId: avatarId,
+      history: const [],
+      watchlist: const [],
+    );
+
+    await getCollection().doc(credential.user!.uid).set(user);
+    return user;
   }
+
   static Future<UserModel> login({
     required String email,
     required String password,
   }) async {
-    UserCredential credential = await FirebaseAuth.instance.signInWithEmailAndPassword(
+    UserCredential credential = await _auth.signInWithEmailAndPassword(
       email: email,
       password: password,
     );
-    credential.user!.uid;
-    CollectionReference<UserModel> usersCollection = getCollection();
-      DocumentSnapshot<UserModel> userDoc = await usersCollection.doc(credential.user!.uid).get();
-      return userDoc.data()!;
+
+    DocumentSnapshot<UserModel> userDoc = await getCollection()
+        .doc(credential.user!.uid)
+        .get();
+
+    return userDoc.data()!;
   }
-  static Future<void> forgetPassword({
-    required String email,
+
+  static Future<void> forgetPassword({required String email}) async {
+    await _auth.sendPasswordResetEmail(email: email);
+  }
+
+  static Stream<DocumentSnapshot<Map<String, dynamic>>> getUserStream() {
+    final uid = _auth.currentUser?.uid;
+    return _firestore.collection('users').doc(uid).snapshots();
+  }
+
+  static Future<void> toggleWatchlist(Map<String, dynamic> movieData) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    final userDoc = _firestore.collection('users').doc(uid);
+    final doc = await userDoc.get();
+    List watchlist = doc.data()?['watchlist'] ?? [];
+
+    bool exists = watchlist.any((m) => m['id'] == movieData['id']);
+
+    if (exists) {
+      watchlist.removeWhere((m) => m['id'] == movieData['id']);
+    } else {
+      watchlist.add({
+        'id': movieData['id'],
+        'title': movieData['title'],
+        'poster': movieData['poster'] ?? movieData['posterUrl'] ?? '',
+        'rating': movieData['rating'] ?? '0.0',
+      });
+    }
+
+    await userDoc.update({'watchlist': watchlist});
+  }
+
+  static Future<void> addToHistory(Map<String, dynamic> movieData) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return;
+
+    final userDoc = _firestore.collection('users').doc(uid);
+    final doc = await userDoc.get();
+    List history = doc.data()?['history'] ?? [];
+
+    history.removeWhere((m) => m['id'] == movieData['id']);
+    history.insert(0, {
+      'id': movieData['id'],
+      'title': movieData['title'],
+      'poster': movieData['poster'] ?? movieData['posterUrl'] ?? '',
+      'rating': movieData['rating'] ?? '0.0',
+    });
+
+    await userDoc.update({'history': history});
+  }
+
+  static Future<void> updateProfile({
+    required String name,
+    required String phone,
+    required int avatarId,
   }) async {
-    await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    await FirebaseFirestore.instance.collection('users').doc(uid).update({
+      'name': name,
+      'phone': phone,
+      'avatarId': avatarId,
+    });
   }
+
+  static Future<void> deleteAccount() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    await FirebaseFirestore.instance.collection('users').doc(user.uid).delete();
+    await user.delete();
   }
+}

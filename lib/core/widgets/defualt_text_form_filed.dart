@@ -1,3 +1,5 @@
+// ignore_for_file: must_be_immutable
+
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 
@@ -11,7 +13,8 @@ class DefualtTextFormFiled extends StatefulWidget {
   void Function(String)? onChanged;
   int maxLines;
 
-  DefualtTextFormFiled({super.key, 
+  DefualtTextFormFiled({
+    super.key,
     required this.hintText,
     this.controller,
     this.suffixIcon,
@@ -37,11 +40,14 @@ class _DefualtTextFormFiledState extends State<DefualtTextFormFiled> {
       onChanged: widget.onChanged,
       maxLines: widget.maxLines,
       autovalidateMode: AutovalidateMode.onUserInteraction,
-     onTapOutside: (_) =>  FocusManager.instance.primaryFocus?.unfocus(),
+      onTapOutside: (_) => FocusManager.instance.primaryFocus?.unfocus(),
       decoration: InputDecoration(
         hintText: widget.hintText,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(vertical: 20.0, horizontal: 18.0),
+        contentPadding: const EdgeInsets.symmetric(
+          vertical: 20.0,
+          horizontal: 18.0,
+        ),
         prefixIcon: widget.prefixIcon == null
             ? null
             : Padding(

@@ -237,7 +237,7 @@ class _LoginScreenState extends State<LoginScreen> {
           )
           .then((user) {
             Provider.of<UserProvider>(context, listen: false).updateUser(user);
-          
+
             Navigator.of(context).pushNamed('/home');
           })
           .catchError((error) {

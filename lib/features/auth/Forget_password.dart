@@ -5,8 +5,6 @@ import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/default_elevatedbutton.dart';
 import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
-import 'package:movies_app/features/provider/user_provider.dart';
-import 'package:provider/provider.dart';
 
 class ForgetPassword extends StatefulWidget {
   const ForgetPassword({super.key});
@@ -73,6 +71,7 @@ class _ForgetPasswordState extends State<ForgetPassword> {
       ),
     );
   }
+
   void verifyEmail() {
     if (formKey.currentState!.validate()) {
       FirebaseServices.forgetPassword(email: emailController.text)
