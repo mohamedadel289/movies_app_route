@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:movies_app/features/auth/Forget_password.dart';
+import 'package:movies_app/core/models/movie.dart';
+import 'package:movies_app/features/auth/forget_password.dart';
 import 'package:movies_app/features/auth/login_screen.dart';
 import 'package:movies_app/features/auth/register_screen.dart';
 import 'package:movies_app/features/home/main_layout.dart';
+import 'package:movies_app/features/movie_details/movie_details_screen.dart';
 import 'package:movies_app/features/onboarding/onboarding_view.dart';
+import 'package:movies_app/features/profile/profile_screen.dart';
 import 'package:movies_app/features/splash/splash_screen.dart';
 
 class AppRoutes {
@@ -15,6 +18,7 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String movieDetails = '/movie_details';
   static const String forgetPassword = '/forget_password';
+
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
       case splash:
@@ -29,11 +33,24 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const ForgetPassword());
       case home:
         return MaterialPageRoute(builder: (_) => const MainLayout());
-      default:
+      case profile:
+        return MaterialPageRoute(builder: (_) => const ProfileScreen());
+      case movieDetails:
+        final movie = settings.arguments as Movie?;
+        if (movie == null) {
+          return _errorRoute('Movie details require a Movie object');
+        }
         return MaterialPageRoute(
-          builder: (_) =>
-              const Scaffold(body: Center(child: Text('Page not found'))),
+          builder: (_) => MovieDetailsScreen(movie: movie),
         );
+      default:
+        return _errorRoute('Page not found');
     }
+  }
+
+  static Route<dynamic> _errorRoute(String message) {
+    return MaterialPageRoute(
+      builder: (_) => Scaffold(body: Center(child: Text(message))),
+    );
   }
 }

@@ -4,8 +4,6 @@ import 'package:movies_app/core/theme/app_theme.dart';
 class Defaultelevatedbutton extends StatelessWidget {
   final String title;
   void Function()? onPressed;
-  
-  
 
   Defaultelevatedbutton({required this.title, this.onPressed, super.key});
 
@@ -15,7 +13,7 @@ class Defaultelevatedbutton extends StatelessWidget {
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
         fixedSize: const Size(392, 56),
-        backgroundColor: Colors.yellow,
+        backgroundColor: AppColors.yellow,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
       child: Text(
