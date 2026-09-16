@@ -16,6 +16,7 @@ class AvatarModel {
   AvatarModel({required this.title, required this.imagePath});
 }
 
+// ignore: must_be_immutable
 class RegisterScreen extends StatefulWidget {
   String? Title;
   Image? avatarImage;
@@ -313,11 +314,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           email: emailController.text,
           password: passwordController.text,
           phone: PhoneController.text,
+          avatarId: currentAvatarIndex + 1,
         )
         .then((user) {
           Provider.of<UserProvider>(context, listen: false).updateUser(user);
 
           Navigator.of(context).pushNamed('/home');
+    
+
         })
         .catchError((error) {
           String? errorMessage;
