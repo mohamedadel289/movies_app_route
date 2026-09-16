@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:movies_app/features/auth/login_screen.dart';
 import 'package:movies_app/features/splash/splash_screen.dart';
 import '../../features/onboarding/onboarding_view.dart';
+import '../../features/home/home_screen.dart';
 
 class AppRoutes {
   static const String splash = '/';
@@ -18,6 +19,8 @@ class AppRoutes {
         return MaterialPageRoute(builder: (_) => const OnboardingView());
       case login:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
+      case home:
+        return MaterialPageRoute(builder: (_) => const HomeScreen());
       default:
         return MaterialPageRoute(
           builder: (_) =>
