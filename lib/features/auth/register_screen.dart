@@ -227,6 +227,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ],
                   ),
+<<<<<<< Updated upstream
                   Center(
                     child: AnimatedToggleSwitch<bool>.dual(
                       current: isArabic,
@@ -240,6 +241,100 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         borderColor: AppColors.yellow,
                         backgroundColor: Colors.transparent,
                         indicatorColor: AppColors.yellow,
+=======
+                ),
+                const SizedBox(height: 15),
+                DefualtTextFormFiled(
+                  controller: nameController,
+                  hintText: 'Name',
+                  prefixIcon: 'Name',
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your name';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 15),
+                DefualtTextFormFiled(
+                  controller: emailController,
+                  hintText: 'Email',
+                  prefixIcon: 'email',
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your email';
+                    }
+                    
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 15),
+                DefualtTextFormFiled(
+                  controller: passwordController,
+                  hintText: 'Password',
+                  prefixIcon: 'password',
+                  isPassword: true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your password';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 15),
+                DefualtTextFormFiled(
+                  controller: confirmPasswordController,
+                  hintText: 'Confirm Password',
+                  prefixIcon: 'password',
+                  isPassword: true,
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please confirm your password';
+                    }
+                    if (value != passwordController.text) {
+                      return 'Passwords do not match';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 15),
+                DefualtTextFormFiled(
+                  controller: PhoneController,
+                  hintText: 'Phone',
+                  prefixIcon: 'phone',
+                  validator: (value) {
+                    if (value == null || value.isEmpty) {
+                      return 'Please enter your phone number';
+                    }
+                    if (!RegExp(r'^\d{11}$').hasMatch(value)) {
+                      return 'Please enter a valid 11-digit phone number';
+                    }
+                    return null;
+                  },
+                ),
+                const SizedBox(height: 15),
+                Defaultelevatedbutton(
+                  title: 'Create Account',
+                  onPressed: () {
+                    // Navigate to the login screen
+                    Navigator.of(context).pushReplacementNamed('/home');
+                    if (formKey.currentState!.validate()) {
+                      register(
+                      );
+                      setState(() {});
+                    }
+                  },
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Don\'t Have Account?',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 14,
+                        color: AppColors.textWhite,
+>>>>>>> Stashed changes
                       ),
                       iconBuilder: (value) => ClipOval(
                         child: Image.asset(
