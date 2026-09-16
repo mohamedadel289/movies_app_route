@@ -223,83 +223,84 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 15),
                 Defaultelevatedbutton(
-                  title: 'Create Account',
-                  onPressed: () {
-                    if (formKey.currentState!.validate()) {
-                      register(
-                      );
-                      setState(() {});
-                    }
-                  },
-                ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      'Don\'t Have Account?',
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w400,
-                        fontSize: 14,
-                        color: AppColors.textWhite,
-                      ),
-                    ),
-                    TextButton(
-                      style: TextButton.styleFrom(
-                        padding: EdgeInsets.zero,
-                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                      ),
-                      onPressed: () =>
-                          Navigator.of(context).pushReplacementNamed('/login'),
-                      child: Text(
-                        'Login',
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.yellow,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                Center(
-                  child: AnimatedToggleSwitch<bool>.dual(
-                    current: isArabic,
-                    first: false,
-                    second: true,
-                    spacing: 0.0,
-                    height: 50.0,
-            
-                    indicatorSize: const Size(55, 50),
-                    style: const ToggleStyle(
-                      borderColor: AppColors.yellow,
-                      backgroundColor: Colors.transparent,
-                      indicatorColor: AppColors.yellow,
-                    ),
-                    iconBuilder: (value) => ClipOval(
-                      child: Image.asset(
-                        value ? 'assets/images/EG.png' : 'assets/images/US.png',
-                        width: 35,
-                        height: 35,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    textBuilder: (value) => ClipOval(
-                      child: Image.asset(
-                        value ? 'assets/images/US.png' : 'assets/images/EG.png',
-                        width: 35,
-                        height: 35,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-            
-                    onChanged: (index) {
-                      isArabic = index;
-                      setState(() {});
-                      // Handle toggle switch change
+                    title: 'Create Account',
+                    onPressed: () {
+                      if (formKey.currentState!.validate()) {
+                       
+                      }
                     },
                   ),
-                ),
-              ],
-            ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Don\'t Have Account?',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          fontWeight: FontWeight.w400,
+                          fontSize: 14,
+                          color: AppColors.textWhite,
+                        ),
+                      ),
+                      TextButton(
+                        style: TextButton.styleFrom(
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                        onPressed: ()=> Navigator.of(context).pushReplacementNamed('/login'),
+                        child: Text(
+                          'Login',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: AppColors.yellow,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  Center(
+                    child: AnimatedToggleSwitch<bool>.dual(
+                      current: isArabic,
+                      first: false,
+                      second: true,
+                      spacing: 0.0,
+                      height: 50.0,
+
+                      indicatorSize: const Size(55, 50),
+                      style: const ToggleStyle(
+                        borderColor: AppColors.yellow,
+                        backgroundColor: Colors.transparent,
+                        indicatorColor: AppColors.yellow,
+                      ),
+                      iconBuilder: (value) => ClipOval(
+                        child: Image.asset(
+                          value
+                              ? 'assets/images/EG.png'
+                              : 'assets/images/US.png',
+                          width: 35,
+                          height: 35,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      textBuilder: (value) => ClipOval(
+                        child: Image.asset(
+                          value
+                              ? 'assets/images/US.png'
+                              : 'assets/images/EG.png',
+                          width: 35,
+                          height: 35,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+
+                      onChanged: (index) {
+                        isArabic = index;
+                        setState(() {});
+                        // Handle toggle switch change
+                      },
+                    ),
+                  ),
+              
+            ],
           ),
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
+import 'package:movies_app/core/theme/app_theme.dart';
 
 class DefualtTextFormFiled extends StatefulWidget {
   String hintText;
@@ -38,6 +39,10 @@ class _DefualtTextFormFiledState extends State<DefualtTextFormFiled> {
       maxLines: widget.maxLines,
       autovalidateMode: AutovalidateMode.onUserInteraction,
      onTapOutside: (_) =>  FocusManager.instance.primaryFocus?.unfocus(),
+     style: const TextStyle(
+        fontSize: 16.0,
+        color: AppColors.white,
+      ),
       decoration: InputDecoration(
         hintText: widget.hintText,
         isDense: true,
