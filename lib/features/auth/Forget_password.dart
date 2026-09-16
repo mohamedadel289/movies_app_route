@@ -71,6 +71,7 @@ class _ForgetPasswordState extends State<ForgetPassword> {
       ),
     );
   }
+
   void verifyEmail() {
     if (formKey.currentState!.validate()) {
       FirebaseServices.forgetPassword(email: emailController.text)

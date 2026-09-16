@@ -1,13 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movies_app/core/models/movie.dart';
+import 'package:movies_app/core/widgets/firebase_services.dart';
 import '../../core/theme/app_theme.dart';
 import 'movie_details_header.dart';
 
-class MovieDetailsScreen extends StatelessWidget {
+class MovieDetailsScreen extends StatefulWidget {
   final Movie movie;
 
   const MovieDetailsScreen({super.key, required this.movie});
+
+  @override
+  State<MovieDetailsScreen> createState() => _MovieDetailsScreenState();
+}
+
+class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
+  @override
+  void initState() {
+    super.initState();
+    FirebaseServices.addToHistory({
+      'id': widget.movie.id.toString(),
+      'title': widget.movie.title,
+      'poster': widget.movie.posterUrl,
+      'rating': widget.movie.rating,
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,8 +34,11 @@ class MovieDetailsScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // 1. Top Header + Watch + Stats
-            MovieDetailsHeader(onWatchPressed: () {}, onPlayPressed: () {}),
+            MovieDetailsHeader(
+              movie: widget.movie,
+              onWatchPressed: () {},
+              onPlayPressed: () {},
+            ),
 
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -27,7 +47,7 @@ class MovieDetailsScreen extends StatelessWidget {
                 children: [
                   SizedBox(height: 24.h),
 
-                  // 2. Screen Shots
+                  // Screen Shots
                   _buildSectionTitle('Screen Shots'),
                   SizedBox(height: 12.h),
                   _buildScreenshotCard(),
@@ -38,7 +58,7 @@ class MovieDetailsScreen extends StatelessWidget {
 
                   SizedBox(height: 24.h),
 
-                  // 3. Similar Movies (2 Columns Grid)
+                  // Similar Movies (2 Columns Grid)
                   _buildSectionTitle('Similar'),
                   SizedBox(height: 12.h),
                   GridView.builder(
@@ -58,7 +78,7 @@ class MovieDetailsScreen extends StatelessWidget {
 
                   SizedBox(height: 24.h),
 
-                  // 4. Summary
+                  // Summary
                   _buildSectionTitle('Summary'),
                   SizedBox(height: 8.h),
                   Text(
@@ -72,7 +92,7 @@ class MovieDetailsScreen extends StatelessWidget {
 
                   SizedBox(height: 24.h),
 
-                  // 5. Cast
+                  // Cast
                   _buildSectionTitle('Cast'),
                   SizedBox(height: 12.h),
                   _buildCastItem('Hayley Atwell', 'Captain Carter'),
@@ -88,7 +108,7 @@ class MovieDetailsScreen extends StatelessWidget {
 
                   SizedBox(height: 24.h),
 
-                  // 6. Genres
+                  // Genres
                   _buildSectionTitle('Genres'),
                   SizedBox(height: 12.h),
                   Wrap(

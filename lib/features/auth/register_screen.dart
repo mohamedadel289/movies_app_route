@@ -1,4 +1,3 @@
-
 import 'package:animated_toggle_switch/animated_toggle_switch.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
@@ -128,7 +127,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               ClipOval(
                                 child: Image.asset(
                                   avatars[index].imagePath,
-                                  width: MediaQuery.of(context).size.width * 0.36,
+                                  width:
+                                      MediaQuery.of(context).size.width * 0.36,
                                   height:
                                       MediaQuery.of(context).size.width * 0.36,
                                   fit: BoxFit.cover,
@@ -137,7 +137,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               const SizedBox(height: 8.0),
                               Text(
                                 avatars[index].title,
-            
+
                                 style: TextStyle(
                                   fontSize: 14,
                                   fontWeight: isSelectedAvatar
@@ -225,87 +225,84 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 15),
                 Defaultelevatedbutton(
-                    title: 'Create Account',
-                    onPressed: () {
-                      if (formKey.currentState!.validate()) {
-                       register();
-                      }
+                  title: 'Create Account',
+                  onPressed: () {
+                    if (formKey.currentState!.validate()) {
+                      register();
+                      setState(() {});
+                    }
+                  },
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      'Don\'t Have Account?',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        fontWeight: FontWeight.w400,
+                        fontSize: 14,
+                        color: AppColors.textWhite,
+                      ),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        padding: EdgeInsets.zero,
+                        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      onPressed: () =>
+                          Navigator.of(context).pushReplacementNamed('/login'),
+                      child: Text(
+                        'Login',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.yellow,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                Center(
+                  child: AnimatedToggleSwitch<bool>.dual(
+                    current: isArabic,
+                    first: false,
+                    second: true,
+                    spacing: 0.0,
+                    height: 50.0,
+
+                    indicatorSize: const Size(55, 50),
+                    style: const ToggleStyle(
+                      borderColor: AppColors.yellow,
+                      backgroundColor: Colors.transparent,
+                      indicatorColor: AppColors.yellow,
+                    ),
+                    iconBuilder: (value) => ClipOval(
+                      child: Image.asset(
+                        value ? 'assets/images/EG.png' : 'assets/images/US.png',
+                        width: 35,
+                        height: 35,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                    textBuilder: (value) => ClipOval(
+                      child: Image.asset(
+                        value ? 'assets/images/US.png' : 'assets/images/EG.png',
+                        width: 35,
+                        height: 35,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+
+                    onChanged: (index) {
+                      isArabic = index;
+                      setState(() {});
+                      // Handle toggle switch change
                     },
                   ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Don\'t Have Account?',
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          fontWeight: FontWeight.w400,
-                          fontSize: 14,
-                          color: AppColors.textWhite,
-                        ),
-                      ),
-                      TextButton(
-                        style: TextButton.styleFrom(
-                          padding: EdgeInsets.zero,
-                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                        ),
-                        onPressed: ()=> Navigator.of(context).pushReplacementNamed('/login'),
-                        child: Text(
-                          'Login',
-                          style: theme.textTheme.labelSmall?.copyWith(
-                            fontWeight: FontWeight.bold,
-                            color: AppColors.yellow,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  Center(
-                    child: AnimatedToggleSwitch<bool>.dual(
-                      current: isArabic,
-                      first: false,
-                      second: true,
-                      spacing: 0.0,
-                      height: 50.0,
-
-                      indicatorSize: const Size(55, 50),
-                      style: const ToggleStyle(
-                        borderColor: AppColors.yellow,
-                        backgroundColor: Colors.transparent,
-                        indicatorColor: AppColors.yellow,
-                      ),
-                      iconBuilder: (value) => ClipOval(
-                        child: Image.asset(
-                          value
-                              ? 'assets/images/EG.png'
-                              : 'assets/images/US.png',
-                          width: 35,
-                          height: 35,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      textBuilder: (value) => ClipOval(
-                        child: Image.asset(
-                          value
-                              ? 'assets/images/US.png'
-                              : 'assets/images/EG.png',
-                          width: 35,
-                          height: 35,
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-
-                      onChanged: (index) {
-                        isArabic = index;
-                        setState(() {});
-                        // Handle toggle switch change
-                      },
-                    ),
-                  ),
-              
-            ],
+                ),
+              ],
+            ),
           ),
         ),
-      ),
       ),
     );
   }
@@ -317,18 +314,17 @@ class _RegisterScreenState extends State<RegisterScreen> {
           password: passwordController.text,
           phone: PhoneController.text,
         )
-       
         .then((user) {
-            Provider.of<UserProvider>(context, listen: false).updateUser(user);
-          
-            Navigator.of(context).pushNamed('/home');
-          })
-          .catchError((error) {
-            String? errorMessage;
-            if (error is FirebaseAuthException) {
-              errorMessage = error.message;
-            }
-            UiUtils.showErrorMessage(errorMessage);
-          });
+          Provider.of<UserProvider>(context, listen: false).updateUser(user);
+
+          Navigator.of(context).pushNamed('/home');
+        })
+        .catchError((error) {
+          String? errorMessage;
+          if (error is FirebaseAuthException) {
+            errorMessage = error.message;
+          }
+          UiUtils.showErrorMessage(errorMessage);
+        });
   }
 }

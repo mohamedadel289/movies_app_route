@@ -13,7 +13,7 @@ class Defaultelevatedbutton extends StatelessWidget {
       onPressed: onPressed,
       style: ElevatedButton.styleFrom(
         fixedSize: const Size(392, 56),
-        backgroundColor: AppColors.yellow,
+        backgroundColor: Colors.yellow,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
       ),
       child: Text(
