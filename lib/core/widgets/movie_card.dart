@@ -16,7 +16,7 @@ class MovieCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          ColoredBox(color: AppColors.cardDark),
+          const ColoredBox(color: AppColors.cardDark),
           CachedNetworkImage(
             imageUrl: movie.posterUrl,
             fit: BoxFit.cover,

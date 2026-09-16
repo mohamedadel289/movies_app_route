@@ -7,7 +7,6 @@ import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/default_elevatedbutton.dart';
 import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
-import 'package:movies_app/features/models/user_model.dart';
 import 'package:movies_app/features/provider/user_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -218,6 +217,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your phone number';
                     }
+                    if (!RegExp(r'^\d{11}$').hasMatch(value)) {
+                      return 'Please enter a valid 11-digit phone number';
+                    }
                     return null;
                   },
                 ),
@@ -226,7 +228,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     title: 'Create Account',
                     onPressed: () {
                       if (formKey.currentState!.validate()) {
-                       
+                       register();
                       }
                     },
                   ),
@@ -304,6 +306,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ),
       ),
+      ),
     );
   }
 
@@ -318,7 +321,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         .then((user) {
             Provider.of<UserProvider>(context, listen: false).updateUser(user);
           
-            Navigator.of(context).pushNamed('/login');
+            Navigator.of(context).pushNamed('/home');
           })
           .catchError((error) {
             String? errorMessage;
