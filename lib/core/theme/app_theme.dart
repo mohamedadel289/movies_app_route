@@ -32,6 +32,12 @@ class AppStyles {
     color: AppColors.textWhite,
     height: 1.0,
   );
+  static TextStyle get font40WhiteMedium => GoogleFonts.inter(
+    fontSize: 40.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textWhite,
+    height: 1.0,
+  );
 
   // Section / Page Title (24px, w700 Bold, Inter)
   static TextStyle get font24WhiteBold => GoogleFonts.inter(
