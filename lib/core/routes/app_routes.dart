@@ -19,25 +19,25 @@ class AppRoutes {
   static const String profile = '/profile';
   static const String updateProfile = '/update_profile';
   static const String movieDetails = '/movie_details';
- static const String forgetPassword = '/forget_password';
+  static const String forgetPassword = '/forget_password';
 
   static Route<dynamic> onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
-     case splash:
+      case splash:
         return MaterialPageRoute(builder: (_) => const SplashScreen());
       case onboarding:
         return MaterialPageRoute(builder: (_) => const OnboardingView());
       case login:
         return MaterialPageRoute(builder: (_) => const LoginScreen());
       case register:
-       return MaterialPageRoute(builder: (_) => RegisterScreen());
-    case forgetPassword:
-      return MaterialPageRoute(builder: (_) => const ForgetPassword());
-       case home:
+        return MaterialPageRoute(builder: (_) => RegisterScreen());
+      case forgetPassword:
+        return MaterialPageRoute(builder: (_) => const ForgetPassword());
+      case home:
         return MaterialPageRoute(builder: (_) => const MainLayout());
-    case profile:
+      case profile:
         return MaterialPageRoute(builder: (_) => const ProfileScreen());
-       case updateProfile:
+      case updateProfile:
         return MaterialPageRoute(builder: (_) => const UpdateProfileScreen());
       case movieDetails:
         final movie = settings.arguments as Movie?;
@@ -54,7 +54,15 @@ class AppRoutes {
 
   static Route<dynamic> _errorRoute(String message) {
     return MaterialPageRoute(
-      builder: (_) => Scaffold(body: Center(child: Text(message))),
+      builder: (_) => Scaffold(
+        backgroundColor: Colors.black,
+        body: Center(
+          child: Text(
+            message,
+            style: const TextStyle(color: Colors.white),
+          ),
+        ),
+      ),
     );
-  
-}}
+  }
+}

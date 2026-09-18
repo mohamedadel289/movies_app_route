@@ -18,14 +18,21 @@ class UserModel {
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
+    final history = json['history'];
+    final watchlist = json['watchlist'];
+
     return UserModel(
-      id: json['id'] ?? '',
-      name: json['name'] ?? '',
-      email: json['email'] ?? '',
-      phone: json['phone'] ?? '',
-      avatarId: json['avatarId'] ?? 1,
-      history: List<String>.from(json['history'] ?? []),
-      watchlist: List<String>.from(json['watchlist'] ?? []),
+      id: json['id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      phone: json['phone']?.toString() ?? '',
+      avatarId: json['avatarId'] is int ? json['avatarId'] as int : 1,
+      history: history is List
+          ? history.whereType<String>().toList()
+          : const [],
+      watchlist: watchlist is List
+          ? watchlist.whereType<String>().toList()
+          : const [],
     );
   }
 

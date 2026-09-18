@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../core/dummy/dummy_movies.dart';
+import 'package:movies_app/core/api/api_service.dart';
+import 'package:movies_app/core/models/movie.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/empty_movies_view.dart';
 import '../../core/widgets/movies_grid.dart';
@@ -15,6 +16,8 @@ class SearchScreen extends StatefulWidget {
 
 class _SearchScreenState extends State<SearchScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final ApiService _apiService = ApiService();
+  Future<List<Movie>>? _resultsFuture;
 
   @override
   void dispose() {
@@ -24,10 +27,6 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final query = _searchController.text;
-    final results = DummyMovies.search(query);
-    final showEmptyState = query.trim().isEmpty || results.isEmpty;
-
     return Scaffold(
       backgroundColor: AppColors.primaryDark,
       body: SafeArea(
@@ -45,9 +44,23 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
             SizedBox(height: 8.h),
             Expanded(
-              child: showEmptyState
-                  ? const EmptyMoviesView()
-                  : MoviesGrid(movies: results),
+              child: FutureBuilder<List<Movie>>(
+                future: _resultsFuture,
+                builder: (context, snapshot) {
+                  if (_searchController.text.trim().isEmpty) {
+                    return const EmptyMoviesView();
+                  }
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: AppColors.yellow),
+                    );
+                  }
+                  if (snapshot.hasError || snapshot.data?.isEmpty != false) {
+                    return const EmptyMoviesView();
+                  }
+                  return MoviesGrid(movies: snapshot.data!);
+                },
+              ),
             ),
           ],
         ),
@@ -65,7 +78,13 @@ class _SearchScreenState extends State<SearchScreen> {
       alignment: Alignment.center,
       child: TextField(
         controller: _searchController,
-        onChanged: (_) => setState(() {}),
+        onChanged: (value) {
+          setState(() {
+            _resultsFuture = value.trim().isEmpty
+                ? null
+                : _apiService.getMovies(queryTerm: value.trim(), limit: 20);
+          });
+        },
         style: AppStyles.font15WhiteRegularRoboto,
         cursorColor: AppColors.yellow,
         textInputAction: TextInputAction.search,

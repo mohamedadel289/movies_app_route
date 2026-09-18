@@ -8,8 +8,19 @@ class FirebaseServices {
 
   static CollectionReference<UserModel> getCollection() => _firestore
       .collection('users')
-      .withConverter(
-        fromFirestore: (snapshot, _) => UserModel.fromJson(snapshot.data()!),
+      .withConverter<UserModel>(
+        fromFirestore: (snapshot, _) {
+          final data = snapshot.data();
+          if (data == null) {
+            return UserModel(
+              id: snapshot.id,
+              name: '',
+              email: '',
+              phone: '',
+            );
+          }
+          return UserModel.fromJson(data);
+        },
         toFirestore: (user, _) => user.toJson(),
       );
 
@@ -21,14 +32,14 @@ class FirebaseServices {
     int avatarId = 1,
   }) async {
     UserCredential credential = await _auth.createUserWithEmailAndPassword(
-      email: email,
+      email: email.trim(),
       password: password,
     );
 
     UserModel user = UserModel(
       id: credential.user!.uid,
       name: name,
-      email: email,
+      email: email.trim(),
       phone: phone ?? '',
       avatarId: avatarId,
       history: const [],
@@ -44,19 +55,36 @@ class FirebaseServices {
     required String password,
   }) async {
     UserCredential credential = await _auth.signInWithEmailAndPassword(
-      email: email,
+      email: email.trim(),
       password: password,
     );
 
-    DocumentSnapshot<UserModel> userDoc = await getCollection()
-        .doc(credential.user!.uid)
-        .get();
+    final user = credential.user;
+    if (user == null) {
+      throw FirebaseAuthException(
+        code: 'missing-user',
+        message: 'Could not load the authenticated user.',
+      );
+    }
 
-    return userDoc.data()!;
+    final docRef = _firestore.collection('users').doc(user.uid);
+    final docSnapshot = await docRef.get();
+
+    if (docSnapshot.exists && docSnapshot.data() != null) {
+      return UserModel.fromJson(docSnapshot.data()!);
+    }
+    final newUser = UserModel(
+      id: user.uid,
+      name: user.displayName ?? '',
+      email: user.email ?? email.trim(),
+      phone: user.phoneNumber ?? '',
+    );
+    await getCollection().doc(user.uid).set(newUser);
+    return newUser;
   }
 
   static Future<void> forgetPassword({required String email}) async {
-    await _auth.sendPasswordResetEmail(email: email);
+    await _auth.sendPasswordResetEmail(email: email.trim());
   }
 
   static Stream<DocumentSnapshot<Map<String, dynamic>>> getUserStream() {
@@ -70,12 +98,12 @@ class FirebaseServices {
 
     final userDoc = _firestore.collection('users').doc(uid);
     final doc = await userDoc.get();
-    List watchlist = doc.data()?['watchlist'] ?? [];
+    List watchlist = List.from(doc.data()?['watchlist'] ?? []);
 
-    bool exists = watchlist.any((m) => m['id'] == movieData['id']);
+    bool exists = watchlist.any((m) => m is Map && m['id'] == movieData['id']);
 
     if (exists) {
-      watchlist.removeWhere((m) => m['id'] == movieData['id']);
+      watchlist.removeWhere((m) => m is Map && m['id'] == movieData['id']);
     } else {
       watchlist.add({
         'id': movieData['id'],
@@ -94,9 +122,9 @@ class FirebaseServices {
 
     final userDoc = _firestore.collection('users').doc(uid);
     final doc = await userDoc.get();
-    List history = doc.data()?['history'] ?? [];
+    List history = List.from(doc.data()?['history'] ?? []);
 
-    history.removeWhere((m) => m['id'] == movieData['id']);
+    history.removeWhere((m) => m is Map && m['id'] == movieData['id']);
     history.insert(0, {
       'id': movieData['id'],
       'title': movieData['title'],
@@ -112,10 +140,10 @@ class FirebaseServices {
     required String phone,
     required int avatarId,
   }) async {
-    final uid = FirebaseAuth.instance.currentUser?.uid;
+    final uid = _auth.currentUser?.uid;
     if (uid == null) return;
 
-    await FirebaseFirestore.instance.collection('users').doc(uid).update({
+    await _firestore.collection('users').doc(uid).update({
       'name': name,
       'phone': phone,
       'avatarId': avatarId,
@@ -123,10 +151,10 @@ class FirebaseServices {
   }
 
   static Future<void> deleteAccount() async {
-    final user = FirebaseAuth.instance.currentUser;
+    final user = _auth.currentUser;
     if (user == null) return;
 
-    await FirebaseFirestore.instance.collection('users').doc(user.uid).delete();
+    await _firestore.collection('users').doc(user.uid).delete();
     await user.delete();
   }
 }

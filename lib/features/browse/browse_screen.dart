@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../core/dummy/dummy_movies.dart';
+import 'package:movies_app/core/api/api_service.dart';
+import 'package:movies_app/core/models/movie.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/movies_grid.dart';
 
@@ -12,12 +13,19 @@ class BrowseScreen extends StatefulWidget {
 }
 
 class _BrowseScreenState extends State<BrowseScreen> {
-  String _selectedCategory = DummyMovies.categories.first;
+  static const categories = ['Action', 'Adventure', 'Animation', 'Biography'];
+  final ApiService _apiService = ApiService();
+  String _selectedCategory = categories.first;
+  late Future<List<Movie>> _moviesFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _moviesFuture = _apiService.getMovies(genre: _selectedCategory, limit: 20);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final movies = DummyMovies.byCategory(_selectedCategory);
-
     return Scaffold(
       backgroundColor: AppColors.primaryDark,
       body: SafeArea(
@@ -34,22 +42,50 @@ class _BrowseScreenState extends State<BrowseScreen> {
               child: ListView.separated(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
                 scrollDirection: Axis.horizontal,
-                itemCount: DummyMovies.categories.length,
+                itemCount: categories.length,
                 separatorBuilder: (_, _) => SizedBox(width: 10.w),
                 itemBuilder: (context, index) {
-                  final category = DummyMovies.categories[index];
+                  final category = categories[index];
                   return _CategoryChip(
                     label: category,
                     isSelected: category == _selectedCategory,
                     onTap: () {
-                      setState(() => _selectedCategory = category);
+                      setState(() {
+                        _selectedCategory = category;
+                        _moviesFuture = _apiService.getMovies(
+                          genre: category,
+                          limit: 20,
+                        );
+                      });
                     },
                   );
                 },
               ),
             ),
             SizedBox(height: 16.h),
-            Expanded(child: MoviesGrid(movies: movies)),
+            Expanded(
+              child: FutureBuilder<List<Movie>>(
+                future: _moviesFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: AppColors.yellow),
+                    );
+                  }
+                  if (snapshot.hasError || snapshot.data?.isEmpty != false) {
+                    return Center(
+                      child: Text(
+                        snapshot.hasError
+                            ? 'Failed to load movies'
+                            : 'No movies available',
+                        style: AppStyles.font14WhiteRegular,
+                      ),
+                    );
+                  }
+                  return MoviesGrid(movies: snapshot.data!);
+                },
+              ),
+            ),
           ],
         ),
       ),

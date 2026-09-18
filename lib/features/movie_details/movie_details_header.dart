@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,6 +20,11 @@ class MovieDetailsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // تحديد رابط الصورة الأفضل جودة مع وجود بدائل
+    final String imageUrl = movie.largeCoverImage.isNotEmpty
+        ? movie.largeCoverImage
+        : movie.posterUrl;
+
     return Column(
       children: [
         // Top Poster with Buttons
@@ -28,10 +34,11 @@ class MovieDetailsHeader extends StatelessWidget {
               height: 440.h,
               width: double.infinity,
               color: AppColors.cardDark,
-              child: Image.asset(
-                'assets/images/poster_placeholder.png', // استبدلها بصورتك
+              child: CachedNetworkImage(
+                imageUrl: imageUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                placeholder: (_, _) => const ColoredBox(color: AppColors.cardDark),
+                errorWidget: (_, _, _) => Container(
                   color: AppColors.cardDark,
                   child: Icon(
                     Icons.movie_creation_outlined,
@@ -49,11 +56,12 @@ class MovieDetailsHeader extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withValues(alpha: 0.7),
+                      Colors.black.withValues(alpha: 0.6),
                       Colors.transparent,
+                      AppColors.primaryDark.withValues(alpha: 0.8),
                       AppColors.primaryDark,
                     ],
-                    stops: const [0.0, 0.5, 1.0],
+                    stops: const [0.0, 0.45, 0.8, 1.0],
                   ),
                 ),
               ),
@@ -125,7 +133,7 @@ class MovieDetailsHeader extends StatelessWidget {
                 ),
               ),
             ),
-            // Movie Title & Year
+            // Movie Title & Year (Dynamic Data)
             Positioned(
               left: 20.w,
               right: 20.w,
@@ -133,8 +141,10 @@ class MovieDetailsHeader extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    'Doctor Strange in the Multiverse\nof Madness',
+                    movie.title,
                     textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: AppStyles.font24WhiteBold.copyWith(
                       fontSize: 18.sp,
                       height: 1.2,
@@ -142,7 +152,7 @@ class MovieDetailsHeader extends StatelessWidget {
                   ),
                   SizedBox(height: 6.h),
                   Text(
-                    '2022',
+                    movie.year.isNotEmpty ? movie.year : 'N/A',
                     style: AppStyles.font14WhiteRegular.copyWith(
                       color: AppColors.textGrey,
                     ),
@@ -180,7 +190,7 @@ class MovieDetailsHeader extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 14.h),
-              // Stats Row (Likes, Duration, Rating)
+              // Stats Row (Likes/Count, Duration, Rating)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
@@ -188,9 +198,9 @@ class MovieDetailsHeader extends StatelessWidget {
                   _buildStatBadge(
                     Icons.access_time_filled,
                     AppColors.yellow,
-                    '90',
+                    movie.runtime > 0 ? '${movie.runtime} m' : 'N/A',
                   ),
-                  _buildStatBadge(Icons.star, AppColors.yellow, '7.6'),
+                  _buildStatBadge(Icons.star, AppColors.yellow, movie.rating),
                 ],
               ),
             ],

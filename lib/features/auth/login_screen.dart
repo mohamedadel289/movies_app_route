@@ -230,22 +230,39 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void login() {
-    if (formKey.currentState!.validate()) {
-      FirebaseServices.login(
-            email: emailController.text,
-            password: passwordController.text,
-          )
-          .then((user) {
-            Navigator.of(context).pushReplacementNamed('/home');
-            context.read<UserCubit>().updateUser(user);
-          })
-          .catchError((error) {
-            String? errorMessage;
-            if (error is FirebaseAuthException) {
-              errorMessage = error.message;
-            }
-            UiUtils.showErrorMessage(errorMessage);
-          });
+    if (!formKey.currentState!.validate()) return;
+    _login();
+  }
+
+  Future<void> _login() async {
+    try {
+      final user = await FirebaseServices.login(
+        email: emailController.text.trim(),
+        password: passwordController.text,
+      );
+      if (!mounted) return;
+      context.read<UserCubit>().updateUser(user);
+      Navigator.of(context).pushReplacementNamed('/home');
+    } on FirebaseAuthException catch (error) {
+      final message = switch (error.code) {
+        'invalid-credential' ||
+        'user-not-found' ||
+        'wrong-password' => 'Email or password is incorrect.',
+        'invalid-email' => 'Please enter a valid email address.',
+        'user-disabled' => 'This account has been disabled.',
+        _ => error.message ?? 'Firebase authentication failed: ${error.code}',
+      };
+      UiUtils.showErrorMessage(message);
+    } on FirebaseException catch (error) {
+      final message = switch (error.code) {
+        'permission-denied' =>
+          'Login succeeded, but Firestore permissions blocked your profile.',
+        'unavailable' => 'Firebase is temporarily unavailable.',
+        _ => error.message ?? 'Firebase error: ${error.code}',
+      };
+      UiUtils.showErrorMessage(message);
+    } catch (error) {
+      UiUtils.showErrorMessage('Login error: $error');
     }
   }
 }
