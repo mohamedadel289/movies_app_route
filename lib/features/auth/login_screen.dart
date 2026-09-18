@@ -236,9 +236,8 @@ class _LoginScreenState extends State<LoginScreen> {
             password: passwordController.text,
           )
           .then((user) {
+            Navigator.of(context).pushReplacementNamed('/home');
             context.read<UserCubit>().updateUser(user);
-
-            Navigator.of(context).pushNamed('/home');
           })
           .catchError((error) {
             String? errorMessage;
@@ -250,3 +249,4 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 }
+

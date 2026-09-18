@@ -317,6 +317,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           avatarId: currentAvatarIndex + 1,
         )
         .then((user) {
+          Navigator.of(context).pushReplacementNamed('/home');
           context.read<UserCubit>().updateUser(user);
 
           Navigator.of(context).pushNamed('/home');
