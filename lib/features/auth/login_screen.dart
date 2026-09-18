@@ -7,8 +7,8 @@ import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/default_elevatedbutton.dart';
 import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
-import 'package:movies_app/features/provider/user_provider.dart';
-import 'package:provider/provider.dart';
+import 'package:movies_app/features/cubit/user_cubit.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -236,7 +236,7 @@ class _LoginScreenState extends State<LoginScreen> {
             password: passwordController.text,
           )
           .then((user) {
-            Provider.of<UserProvider>(context, listen: false).updateUser(user);
+            context.read<UserCubit>().updateUser(user);
 
             Navigator.of(context).pushNamed('/home');
           })
