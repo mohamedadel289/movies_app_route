@@ -1,12 +1,14 @@
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movies_app/core/api/api_service.dart';
 import 'package:movies_app/core/models/movie.dart';
-import 'package:movies_app/core/routes/app_routes.dart';
+import 'package:movies_app/core/theme/app_theme.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
-import '../../core/theme/app_theme.dart';
-import 'movie_details_header.dart';
+import 'package:movies_app/features/movie_details/cast_item_card.dart';
+import 'package:movies_app/features/movie_details/genre_chip.dart';
+import 'package:movies_app/features/movie_details/movie_details_header.dart';
+import 'package:movies_app/features/movie_details/screenshot_card.dart';
+import 'package:movies_app/features/movie_details/similar_movie_card.dart';
 
 class MovieDetailsScreen extends StatefulWidget {
   final Movie movie;
@@ -52,13 +54,18 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
           isLoadingDetails = false;
         });
       }
-    } catch (e) {
+    } catch (_) {
       if (mounted) {
-        setState(() {
-          isLoadingDetails = false;
-        });
+        setState(() => isLoadingDetails = false);
       }
     }
+  }
+
+  Widget _buildSectionTitle(String title) {
+    return Text(
+      title,
+      style: AppStyles.font20WhiteSemiBold.copyWith(fontSize: 18.sp),
+    );
   }
 
   @override
@@ -74,7 +81,6 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
               onWatchPressed: () {},
               onPlayPressed: () {},
             ),
-
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16.w),
               child: Column(
@@ -89,7 +95,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     ...currentMovie.screenshots.map(
                       (url) => Padding(
                         padding: EdgeInsets.only(bottom: 10.h),
-                        child: _buildScreenshotCard(url),
+                        child: ScreenshotCard(imageUrl: url),
                       ),
                     ),
                     SizedBox(height: 14.h),
@@ -102,7 +108,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     SizedBox(height: 14.h),
                   ],
 
-                  // Similar Movies (2 Columns Grid)
+                  // Similar Movies
                   if (similarMovies.isNotEmpty) ...[
                     _buildSectionTitle('Similar'),
                     SizedBox(height: 12.h),
@@ -110,7 +116,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                       padding: EdgeInsets.zero,
                       shrinkWrap: true,
                       physics: const NeverScrollableScrollPhysics(),
-                      itemCount: similarMovies.length > 4 ? 4 : similarMovies.length,
+                      itemCount: similarMovies.length > 4
+                          ? 4
+                          : similarMovies.length,
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 2,
                         crossAxisSpacing: 12.w,
@@ -118,7 +126,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                         childAspectRatio: 0.68,
                       ),
                       itemBuilder: (context, index) =>
-                          _buildSimilarMovieCard(similarMovies[index]),
+                          SimilarMovieCard(movie: similarMovies[index]),
                     ),
                     SizedBox(height: 24.h),
                   ],
@@ -146,7 +154,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     ...currentMovie.cast.map(
                       (actor) => Padding(
                         padding: EdgeInsets.only(bottom: 10.h),
-                        child: _buildCastItem(actor),
+                        child: CastItemCard(actor: actor),
                       ),
                     ),
                     SizedBox(height: 14.h),
@@ -160,7 +168,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                       spacing: 10.w,
                       runSpacing: 10.h,
                       children: currentMovie.genres
-                          .map((g) => _buildGenreChip(g))
+                          .map((g) => GenreChip(label: g))
                           .toList(),
                     ),
                   ],
@@ -171,165 +179,6 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildSectionTitle(String title) {
-    return Text(
-      title,
-      style: AppStyles.font20WhiteSemiBold.copyWith(fontSize: 18.sp),
-    );
-  }
-
-  Widget _buildScreenshotCard(String imageUrl) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(14.r),
-      child: CachedNetworkImage(
-        imageUrl: imageUrl,
-        height: 165.h,
-        width: double.infinity,
-        fit: BoxFit.cover,
-        placeholder: (_, _) => Container(
-          height: 165.h,
-          color: AppColors.cardDark,
-          child: const Center(
-            child: CircularProgressIndicator(color: AppColors.yellow),
-          ),
-        ),
-        errorWidget: (_, _, _) => Container(
-          height: 165.h,
-          color: AppColors.cardDark,
-          child: Icon(Icons.broken_image, size: 40.sp, color: AppColors.textMuted),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSimilarMovieCard(Movie movie) {
-    return GestureDetector(
-      onTap: () {
-        Navigator.pushReplacementNamed(
-          context,
-          AppRoutes.movieDetails,
-          arguments: movie,
-        );
-      },
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(14.r),
-        child: Container(
-          color: AppColors.cardDark,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              CachedNetworkImage(
-                imageUrl: movie.posterUrl,
-                fit: BoxFit.cover,
-                placeholder: (_, _) => const ColoredBox(color: AppColors.cardDark),
-                errorWidget: (_, _, _) => Center(
-                  child: Icon(Icons.movie_outlined, size: 36.sp, color: AppColors.textMuted),
-                ),
-              ),
-              Positioned(
-                top: 8.h,
-                left: 8.w,
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
-                  decoration: BoxDecoration(
-                    color: AppColors.primaryDark.withValues(alpha: 0.75),
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        movie.rating,
-                        style: AppStyles.font14WhiteRegular.copyWith(
-                          fontSize: 10.sp,
-                        ),
-                      ),
-                      SizedBox(width: 3.w),
-                      Icon(Icons.star, color: AppColors.yellow, size: 10.sp),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildCastItem(CastMember actor) {
-    return Container(
-      padding: EdgeInsets.all(8.w),
-      decoration: BoxDecoration(
-        color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
-      child: Row(
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10.r),
-            child: SizedBox(
-              width: 50.w,
-              height: 50.h,
-              child: actor.urlSmallImage.isNotEmpty
-                  ? CachedNetworkImage(
-                      imageUrl: actor.urlSmallImage,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, _, _) => Container(
-                        color: AppColors.primaryDark,
-                        child: Icon(Icons.person, color: AppColors.textMuted, size: 28.sp),
-                      ),
-                    )
-                  : Container(
-                      color: AppColors.primaryDark,
-                      child: Icon(Icons.person, color: AppColors.textMuted, size: 28.sp),
-                    ),
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Name : ${actor.name}',
-                  style: AppStyles.font14WhiteRegular.copyWith(
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13.sp,
-                  ),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  'Character : ${actor.characterName}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppStyles.font14WhiteRegular.copyWith(
-                    color: AppColors.textGrey,
-                    fontSize: 12.sp,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildGenreChip(String label) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 22.w, vertical: 8.h),
-      decoration: BoxDecoration(
-        color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(10.r),
-      ),
-      child: Text(
-        label,
-        style: AppStyles.font14WhiteRegular.copyWith(fontSize: 12.sp),
       ),
     );
   }
