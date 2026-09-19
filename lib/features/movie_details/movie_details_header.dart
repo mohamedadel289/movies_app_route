@@ -1,10 +1,10 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movies_app/core/models/movie.dart';
-import 'package:movies_app/core/widgets/firebase_services.dart';
-import '../../core/theme/app_theme.dart';
+import 'package:movies_app/core/theme/app_theme.dart';
+import 'package:movies_app/features/movie_details/stat_badge_item.dart';
+import 'package:movies_app/features/movie_details/watchlist_bookmark_button.dart';
 
 class MovieDetailsHeader extends StatelessWidget {
   final VoidCallback onWatchPressed;
@@ -20,14 +20,12 @@ class MovieDetailsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // تحديد رابط الصورة الأفضل جودة مع وجود بدائل
     final String imageUrl = movie.largeCoverImage.isNotEmpty
         ? movie.largeCoverImage
         : movie.posterUrl;
 
     return Column(
       children: [
-        // Top Poster with Buttons
         Stack(
           children: [
             Container(
@@ -37,7 +35,8 @@ class MovieDetailsHeader extends StatelessWidget {
               child: CachedNetworkImage(
                 imageUrl: imageUrl,
                 fit: BoxFit.cover,
-                placeholder: (_, _) => const ColoredBox(color: AppColors.cardDark),
+                placeholder: (_, _) =>
+                    const ColoredBox(color: AppColors.cardDark),
                 errorWidget: (_, _, _) => Container(
                   color: AppColors.cardDark,
                   child: Icon(
@@ -48,7 +47,6 @@ class MovieDetailsHeader extends StatelessWidget {
                 ),
               ),
             ),
-            // Gradient Overlay
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
@@ -66,7 +64,6 @@ class MovieDetailsHeader extends StatelessWidget {
                 ),
               ),
             ),
-            // Top Nav Icons
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -80,38 +77,11 @@ class MovieDetailsHeader extends StatelessWidget {
                       ),
                       onPressed: () => Navigator.pop(context),
                     ),
-                    StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                      stream: FirebaseServices.getUserStream(),
-                      builder: (context, snapshot) {
-                        final data = snapshot.data?.data() ?? {};
-                        final List watchlist = data['watchlist'] ?? [];
-
-                        final bool isFavorite = watchlist.any(
-                          (m) => m['id'] == movie.id.toString(),
-                        );
-
-                        return IconButton(
-                          icon: Icon(
-                            isFavorite ? Icons.bookmark : Icons.bookmark_border,
-                            color: isFavorite ? AppColors.yellow : Colors.white,
-                            size: 28,
-                          ),
-                          onPressed: () async {
-                            await FirebaseServices.toggleWatchlist({
-                              'id': movie.id.toString(),
-                              'title': movie.title,
-                              'poster': movie.posterUrl,
-                              'rating': movie.rating,
-                            });
-                          },
-                        );
-                      },
-                    ),
+                    WatchlistBookmarkButton(movie: movie),
                   ],
                 ),
               ),
             ),
-            // Center Yellow Play Button
             Positioned.fill(
               child: Center(
                 child: GestureDetector(
@@ -133,7 +103,6 @@ class MovieDetailsHeader extends StatelessWidget {
                 ),
               ),
             ),
-            // Movie Title & Year (Dynamic Data)
             Positioned(
               left: 20.w,
               right: 20.w,
@@ -162,13 +131,11 @@ class MovieDetailsHeader extends StatelessWidget {
             ),
           ],
         ),
-
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           child: Column(
             children: [
               SizedBox(height: 12.h),
-              // Watch Button
               SizedBox(
                 width: double.infinity,
                 height: 46.h,
@@ -190,47 +157,30 @@ class MovieDetailsHeader extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 14.h),
-              // Stats Row (Likes/Count, Duration, Rating)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _buildStatBadge(Icons.favorite, AppColors.yellow, '15'),
-                  _buildStatBadge(
-                    Icons.access_time_filled,
-                    AppColors.yellow,
-                    movie.runtime > 0 ? '${movie.runtime} m' : 'N/A',
+                  const StatBadgeItem(
+                    icon: Icons.favorite,
+                    iconColor: AppColors.yellow,
+                    text: '15',
                   ),
-                  _buildStatBadge(Icons.star, AppColors.yellow, movie.rating),
+                  StatBadgeItem(
+                    icon: Icons.access_time_filled,
+                    iconColor: AppColors.yellow,
+                    text: movie.runtime > 0 ? '${movie.runtime} m' : 'N/A',
+                  ),
+                  StatBadgeItem(
+                    icon: Icons.star,
+                    iconColor: AppColors.yellow,
+                    text: movie.rating,
+                  ),
                 ],
               ),
             ],
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildStatBadge(IconData icon, Color iconColor, String text) {
-    return Container(
-      width: 95.w,
-      height: 38.h,
-      decoration: BoxDecoration(
-        color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: iconColor, size: 18.sp),
-          SizedBox(width: 8.w),
-          Text(
-            text,
-            style: AppStyles.font14WhiteRegular.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }
