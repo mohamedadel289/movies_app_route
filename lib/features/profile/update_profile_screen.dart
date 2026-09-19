@@ -2,9 +2,12 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:movies_app/core/routes/app_routes.dart';
 import 'package:movies_app/core/theme/app_theme.dart';
 import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
+import 'package:movies_app/features/profile/avatar_picker_bottom_sheet.dart';
+import 'package:movies_app/features/profile/profile_text_field.dart';
 
 class UpdateProfileScreen extends StatefulWidget {
   const UpdateProfileScreen({super.key});
@@ -19,26 +22,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
   int _selectedAvatarId = 1;
   bool _isLoading = false;
   String _userEmail = '';
-
-  final List<String> _avatarPaths = const [
-    'assets/images/Avatar_one.png',
-    'assets/images/Avatar_two.png',
-    'assets/images/Avatar_three.png',
-    'assets/images/Avatar_four.png',
-    'assets/images/Avatar_five.png',
-    'assets/images/Avatar_six.png',
-    'assets/images/Avatar_Seven.png',
-    'assets/images/Avatar_eight.png',
-    'assets/images/Avatar_nine.png',
-  ];
-
-  String _getAvatarPath(int avatarId) {
-    final index = avatarId - 1;
-    if (index >= 0 && index < _avatarPaths.length) {
-      return _avatarPaths[index];
-    }
-    return _avatarPaths[0];
-  }
 
   @override
   void initState() {
@@ -83,73 +66,68 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
       ),
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
-            return Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 40.w,
-                    height: 4.h,
-                    decoration: BoxDecoration(
-                      color: Colors.white24,
-                      borderRadius: BorderRadius.circular(2.r),
-                    ),
-                  ),
-                  SizedBox(height: 16.h),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: _avatarPaths.length,
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      crossAxisSpacing: 14.w,
-                      mainAxisSpacing: 14.h,
-                    ),
-                    itemBuilder: (context, index) {
-                      final avatarIndex = index + 1;
-                      final isSelected = _selectedAvatarId == avatarIndex;
-
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() => _selectedAvatarId = avatarIndex);
-                          Navigator.pop(context);
-                        },
-                        child: Container(
-                          padding: EdgeInsets.all(6.r),
-                          decoration: BoxDecoration(
-                            color: isSelected
-                                ? AppColors.yellow.withValues(alpha: 0.25)
-                                : Colors.black26,
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.yellow
-                                  : Colors.transparent,
-                              width: 2.5,
-                            ),
-                            borderRadius: BorderRadius.circular(16.r),
-                          ),
-                          child: ClipOval(
-                            child: Image.asset(
-                              _avatarPaths[index],
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                  SizedBox(height: 12.h),
-                ],
-              ),
-            );
-          },
-        );
-      },
+      builder: (_) => AvatarPickerSheet(
+        selectedAvatarId: _selectedAvatarId,
+        onAvatarSelected: (newId) => setState(() => _selectedAvatarId = newId),
+      ),
     );
+  }
+
+  Future<void> _handlePasswordReset() async {
+    if (_userEmail.isEmpty) return;
+    try {
+      await FirebaseServices.forgetPassword(email: _userEmail);
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Password reset email sent successfully'),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) UiUtils.showErrorMessage('Error sending reset email');
+    }
+  }
+
+  Future<void> _handleDeleteAccount() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(color: AppColors.yellow),
+      ),
+    );
+
+    try {
+      await FirebaseServices.deleteAccount();
+      if (mounted) {
+        Navigator.pop(context);
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+      }
+    } catch (_) {
+      if (mounted) {
+        Navigator.pop(context);
+        UiUtils.showErrorMessage('Failed to delete account');
+      }
+    }
+  }
+
+  Future<void> _handleUpdateProfile() async {
+    setState(() => _isLoading = true);
+    try {
+      await FirebaseServices.updateProfile(
+        name: _nameController.text.trim(),
+        phone: _phoneController.text.trim(),
+        avatarId: _selectedAvatarId,
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) UiUtils.showErrorMessage('Failed to update profile');
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -179,7 +157,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: 20.h),
-
             Center(
               child: GestureDetector(
                 onTap: _showAvatarPickerSheet,
@@ -187,53 +164,27 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                   radius: 55.r,
                   backgroundColor: Colors.transparent,
                   backgroundImage: AssetImage(
-                    _getAvatarPath(_selectedAvatarId),
+                    AvatarPickerSheet.getAvatarPath(_selectedAvatarId),
                   ),
                 ),
               ),
             ),
-
             SizedBox(height: 36.h),
-
-            _buildInputField(
+            ProfileTextField(
               controller: _nameController,
               hint: 'John Safwat',
               icon: Icons.person,
             ),
-
             SizedBox(height: 16.h),
-
-            _buildInputField(
+            ProfileTextField(
               controller: _phoneController,
               hint: '01200000000',
               icon: Icons.phone,
               keyboardType: TextInputType.phone,
             ),
-
             SizedBox(height: 14.h),
-
-            // رابط إعادة تعيين كلمة المرور
             GestureDetector(
-              onTap: () async {
-                if (_userEmail.isNotEmpty) {
-                  try {
-                    await FirebaseServices.forgetPassword(email: _userEmail);
-                    if (context.mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Password reset email sent successfully',
-                          ),
-                        ),
-                      );
-                    }
-                  } catch (e) {
-                    if (context.mounted) {
-                      UiUtils.showErrorMessage('Error sending reset email');
-                    }
-                  }
-                }
-              },
+              onTap: _handlePasswordReset,
               child: Text(
                 'Reset Password',
                 style: TextStyle(
@@ -243,9 +194,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                 ),
               ),
             ),
-
             SizedBox(height: 100.h),
-
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
@@ -256,30 +205,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                   ),
                   padding: EdgeInsets.symmetric(vertical: 14.h),
                 ),
-                onPressed: () async {
-                  showDialog(
-                    context: context,
-                    barrierDismissible: false,
-                    builder: (_) => const Center(
-                      child: CircularProgressIndicator(color: AppColors.yellow),
-                    ),
-                  );
-
-                  try {
-                    await FirebaseServices.deleteAccount();
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                      Navigator.of(
-                        context,
-                      ).pushNamedAndRemoveUntil('/login', (route) => false);
-                    }
-                  } catch (e) {
-                    if (context.mounted) {
-                      Navigator.pop(context);
-                      UiUtils.showErrorMessage('Failed to delete account');
-                    }
-                  }
-                },
+                onPressed: _handleDeleteAccount,
                 child: Text(
                   'Delete Account',
                   style: TextStyle(
@@ -290,7 +216,6 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                 ),
               ),
             ),
-
             SizedBox(height: 14.h),
             SizedBox(
               width: double.infinity,
@@ -302,29 +227,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                   ),
                   padding: EdgeInsets.symmetric(vertical: 14.h),
                 ),
-                onPressed: _isLoading
-                    ? null
-                    : () async {
-                        setState(() => _isLoading = true);
-                        try {
-                          await FirebaseServices.updateProfile(
-                            name: _nameController.text.trim(),
-                            phone: _phoneController.text.trim(),
-                            avatarId: _selectedAvatarId,
-                          );
-                          if (context.mounted) {
-                            Navigator.pop(context);
-                          }
-                        } catch (e) {
-                          if (context.mounted) {
-                            UiUtils.showErrorMessage(
-                              'Failed to update profile',
-                            );
-                          }
-                        } finally {
-                          if (mounted) setState(() => _isLoading = false);
-                        }
-                      },
+                onPressed: _isLoading ? null : _handleUpdateProfile,
                 child: _isLoading
                     ? const SizedBox(
                         height: 20,
@@ -344,38 +247,8 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
                       ),
               ),
             ),
-
             SizedBox(height: 24.h),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInputField({
-    required TextEditingController controller,
-    required String hint,
-    required IconData icon,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFF282A28),
-        borderRadius: BorderRadius.circular(12.r),
-      ),
-      child: TextField(
-        controller: controller,
-        keyboardType: keyboardType,
-        style: TextStyle(color: Colors.white, fontSize: 15.sp),
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: Colors.white70, size: 20.sp),
-          hintText: hint,
-          hintStyle: TextStyle(color: Colors.white38, fontSize: 14.sp),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(
-            vertical: 14.h,
-            horizontal: 16.w,
-          ),
         ),
       ),
     );
