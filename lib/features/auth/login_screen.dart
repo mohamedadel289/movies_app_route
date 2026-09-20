@@ -7,6 +7,7 @@ import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/default_elevatedbutton.dart';
 import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
+import 'package:movies_app/features/cubit/local_language.dart';
 import 'package:movies_app/features/cubit/user_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -18,7 +19,6 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  bool isArabic = false;
   TextEditingController emailController = TextEditingController();
   TextEditingController passwordController = TextEditingController();
   GlobalKey<FormState> formKey = GlobalKey<FormState>();
@@ -32,6 +32,8 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     ThemeData theme = Theme.of(context);
+    final appCubit = context.watch<Appcubit>();
+  final bool isArabic = appCubit.state.languageCode == 'ar';
     return Scaffold(
       body: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
@@ -214,7 +216,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
 
                       onChanged: (index) {
-                        isArabic = index;
+                        appCubit.changeLanguage(index);
                         setState(() {});
                         // Handle toggle switch change
                       },

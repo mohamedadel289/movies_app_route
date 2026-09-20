@@ -1,14 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movies_app/core/api/api_service.dart';
 import 'package:movies_app/core/models/movie.dart';
 import 'package:movies_app/core/theme/app_theme.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
+import 'package:movies_app/features/cubit/local_language.dart';
 import 'package:movies_app/features/movie_details/cast_item_card.dart';
 import 'package:movies_app/features/movie_details/genre_chip.dart';
 import 'package:movies_app/features/movie_details/movie_details_header.dart';
 import 'package:movies_app/features/movie_details/screenshot_card.dart';
 import 'package:movies_app/features/movie_details/similar_movie_card.dart';
+import 'package:translator/translator.dart';
 
 class MovieDetailsScreen extends StatefulWidget {
   final Movie movie;
@@ -21,6 +24,7 @@ class MovieDetailsScreen extends StatefulWidget {
 
 class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
   final ApiService _apiService = ApiService();
+  final GoogleTranslator _translator = GoogleTranslator();
   late Movie currentMovie;
   List<Movie> similarMovies = [];
   bool isLoadingDetails = true;
@@ -70,6 +74,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isArabic = context.watch<Appcubit>().state.languageCode == 'ar';
+
     return Scaffold(
       backgroundColor: AppColors.primaryDark,
       body: SingleChildScrollView(
@@ -88,9 +94,8 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                 children: [
                   SizedBox(height: 24.h),
 
-                  // Screen Shots
                   if (currentMovie.screenshots.isNotEmpty) ...[
-                    _buildSectionTitle('Screen Shots'),
+                    _buildSectionTitle(isArabic ? 'لقطات من الفيلم' : 'Screen Shots'),
                     SizedBox(height: 12.h),
                     ...currentMovie.screenshots.map(
                       (url) => Padding(
@@ -100,7 +105,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     ),
                     SizedBox(height: 14.h),
                   ] else if (isLoadingDetails) ...[
-                    _buildSectionTitle('Screen Shots'),
+                    _buildSectionTitle(isArabic ? 'لقطات من الفيلم' : 'Screen Shots'),
                     SizedBox(height: 12.h),
                     const Center(
                       child: CircularProgressIndicator(color: AppColors.yellow),
@@ -110,7 +115,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
 
                   // Similar Movies
                   if (similarMovies.isNotEmpty) ...[
-                    _buildSectionTitle('Similar'),
+                    _buildSectionTitle(isArabic ? 'أفلام مشابهة' : 'Similar'),
                     SizedBox(height: 12.h),
                     GridView.builder(
                       padding: EdgeInsets.zero,
@@ -131,25 +136,58 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     SizedBox(height: 24.h),
                   ],
 
-                  // Summary
-                  _buildSectionTitle('Summary'),
+                  _buildSectionTitle(isArabic ? 'القصة' : 'Summary'),
                   SizedBox(height: 8.h),
-                  Text(
-                    currentMovie.summary.isNotEmpty
-                        ? currentMovie.summary
-                        : 'No summary available for this movie.',
-                    style: AppStyles.font14WhiteRegular.copyWith(
-                      color: AppColors.textGrey,
-                      height: 1.45,
-                      fontSize: 12.sp,
+                  if (currentMovie.summary.isEmpty)
+                    Text(
+                      isArabic
+                          ? 'لا يوجد ملخص متاح لهذا الفيلم.'
+                          : 'No summary available for this movie.',
+                      style: AppStyles.font14WhiteRegular.copyWith(
+                        color: AppColors.textGrey,
+                        height: 1.45,
+                        fontSize: 12.sp,
+                      ),
+                    )
+                  else if (!isArabic)
+                    Text(
+                      currentMovie.summary,
+                      style: AppStyles.font14WhiteRegular.copyWith(
+                        color: AppColors.textGrey,
+                        height: 1.45,
+                        fontSize: 12.sp,
+                      ),
+                    )
+                  else
+                    FutureBuilder<Translation>(
+                      future: _translator.translate(currentMovie.summary, to: 'ar'),
+                      builder: (context, snapshot) {
+                        if (snapshot.connectionState == ConnectionState.waiting) {
+                          return Text(
+                            'جاري ترجمة وصف الفيلم...',
+                            style: AppStyles.font14WhiteRegular.copyWith(
+                              color: AppColors.textGrey,
+                              height: 1.45,
+                              fontSize: 12.sp,
+                            ),
+                          );
+                        }
+                        return Text(
+                          snapshot.data?.text ?? currentMovie.summary,
+                          style: AppStyles.font14WhiteRegular.copyWith(
+                            color: AppColors.textGrey,
+                            height: 1.45,
+                            fontSize: 12.sp,
+                          ),
+                        );
+                      },
                     ),
-                  ),
 
                   SizedBox(height: 24.h),
 
                   // Cast
                   if (currentMovie.cast.isNotEmpty) ...[
-                    _buildSectionTitle('Cast'),
+                    _buildSectionTitle(isArabic ? 'طاقم العمل' : 'Cast'),
                     SizedBox(height: 12.h),
                     ...currentMovie.cast.map(
                       (actor) => Padding(
@@ -162,7 +200,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
 
                   // Genres
                   if (currentMovie.genres.isNotEmpty) ...[
-                    _buildSectionTitle('Genres'),
+                    _buildSectionTitle(isArabic ? 'التصنيفات' : 'Genres'),
                     SizedBox(height: 12.h),
                     Wrap(
                       spacing: 10.w,
