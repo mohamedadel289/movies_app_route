@@ -10,7 +10,7 @@ class ApiService {
     ),
   );
 
-  // 1. جلب قائمة الأفلام مع دعم التصنيف والبحث
+ 
   Future<List<Movie>> getMovies({
     String? queryTerm,
     String? genre,
@@ -41,7 +41,6 @@ class ApiService {
     }
   }
 
-  // 2. جلب تفاصيل الفيلم بالصور والممثلين
   Future<Movie> getMovieDetails(int movieId) async {
     final response = await _dio.get(
       'movie_details.json',
@@ -60,7 +59,6 @@ class ApiService {
     }
   }
 
-  // 3. جلب الأفلام المشابهة
   Future<List<Movie>> getMovieSuggestions(int movieId) async {
     final response = await _dio.get(
       'movie_suggestions.json',
