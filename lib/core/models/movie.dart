@@ -8,11 +8,11 @@ class Movie {
   final String summary;
   final String posterUrl;
   final String largeCoverImage;
-  final String backgroundimage ;
+  final String backgroundimage;
   final List<String> screenshots;
   final List<CastMember> cast;
 
-   Movie({
+  Movie({
     required this.id,
     required this.title,
     this.year = '',
@@ -38,14 +38,15 @@ class Movie {
   }
 
   factory Movie.fromJson(Map<String, dynamic> json) {
-    final bgImage = json['background_image_original'] ??
+    final bgImage =
+        json['background_image_original'] ??
         json['background_image'] ??
         json['large_cover_image'] ??
         '';
     final List<String> screens = [];
     for (int i = 1; i <= 3; i++) {
-      final img = json['large_screenshot_image$i'] ??
-          json['medium_screenshot_image$i'];
+      final img =
+          json['large_screenshot_image$i'] ?? json['medium_screenshot_image$i'];
       if (img != null && img.toString().isNotEmpty) {
         screens.add(img.toString());
       }
@@ -67,7 +68,8 @@ class Movie {
       genres: json['genres'] != null ? List<String>.from(json['genres']) : [],
       summary: json['description_full'] ?? json['summary'] ?? '',
       posterUrl: json['medium_cover_image'] ?? json['large_cover_image'] ?? '',
-      largeCoverImage: json['large_cover_image'] ?? json['medium_cover_image'] ?? '',
+      largeCoverImage:
+          json['large_cover_image'] ?? json['medium_cover_image'] ?? '',
       backgroundimage: bgImage,
       screenshots: screens,
       cast: castList,

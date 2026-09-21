@@ -5,6 +5,7 @@ import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/default_elevatedbutton.dart';
 import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class ForgetPassword extends StatefulWidget {
   const ForgetPassword({super.key});
@@ -25,14 +26,14 @@ class _ForgetPasswordState extends State<ForgetPassword> {
           onPressed: () => Navigator.of(context).pushReplacementNamed('/login'),
         ),
         title: Text(
-          'Forget Password',
+          'forget_password_title'.tr(),
           style: Theme.of(
             context,
           ).textTheme.labelMedium?.copyWith(color: AppColors.yellow),
         ),
       ),
       body: Padding(
-        padding: const EdgeInsetsGeometry.symmetric(horizontal: 16.0),
+        padding: const EdgeInsets.symmetric(horizontal: 16.0),
         child: Form(
           key: formKey,
           child: SingleChildScrollView(
@@ -46,18 +47,18 @@ class _ForgetPasswordState extends State<ForgetPassword> {
                 const SizedBox(height: 24),
                 DefualtTextFormFiled(
                   controller: emailController,
-                  hintText: 'Enter your email',
+                  hintText: 'enter_your_email'.tr(),
                   prefixIcon: 'email',
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
+                      return 'enter_email'.tr();
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 24),
                 Defaultelevatedbutton(
-                  title: 'Verify Email',
+                  title: 'verify_email'.tr(),
                   onPressed: () {
                     if (formKey.currentState!.validate()) {
                       verifyEmail();

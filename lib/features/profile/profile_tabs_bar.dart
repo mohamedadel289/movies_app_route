@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movies_app/core/theme/app_theme.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class ProfileTabsBar extends StatelessWidget {
   final int selectedTab;
@@ -17,11 +18,11 @@ class ProfileTabsBar extends StatelessWidget {
     return Row(
       children: [
         _buildTabItem(
-          title: 'Watch List',
+          title: 'watchlist'.tr(),
           icon: Icons.format_list_bulleted,
           index: 0,
         ),
-        _buildTabItem(title: 'History', icon: Icons.folder, index: 1),
+        _buildTabItem(title: 'history'.tr(), icon: Icons.folder, index: 1),
       ],
     );
   }

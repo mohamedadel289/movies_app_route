@@ -8,6 +8,7 @@ import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
 import 'package:movies_app/features/cubit/user_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class AvatarModel {
   final String title;
@@ -39,35 +40,47 @@ class _RegisterScreenState extends State<RegisterScreen> {
     initialPage: currentAvatarIndex,
   );
 
-  final List<AvatarModel> avatars = [
-    AvatarModel(title: 'Avatar One', imagePath: 'assets/images/Avatar_one.png'),
-    AvatarModel(title: 'Avatar Two', imagePath: 'assets/images/Avatar_two.png'),
+  List<AvatarModel> get avatars => [
     AvatarModel(
-      title: 'Avatar Three',
+      title: 'avatar_1'.tr(),
+      imagePath: 'assets/images/Avatar_one.png',
+    ),
+    AvatarModel(
+      title: 'avatar_2'.tr(),
+      imagePath: 'assets/images/Avatar_two.png',
+    ),
+    AvatarModel(
+      title: 'avatar_3'.tr(),
       imagePath: 'assets/images/Avatar_three.png',
     ),
     AvatarModel(
-      title: 'Avatar Four',
+      title: 'avatar_4'.tr(),
       imagePath: 'assets/images/Avatar_four.png',
     ),
     AvatarModel(
-      title: 'Avatar Five',
+      title: 'avatar_5'.tr(),
       imagePath: 'assets/images/Avatar_five.png',
     ),
-    AvatarModel(title: 'Avatar Six', imagePath: 'assets/images/Avatar_six.png'),
     AvatarModel(
-      title: 'Avatar Seven',
+      title: 'avatar_6'.tr(),
+      imagePath: 'assets/images/Avatar_six.png',
+    ),
+    AvatarModel(
+      title: 'avatar_7'.tr(),
       imagePath: 'assets/images/Avatar_Seven.png',
     ),
     AvatarModel(
-      title: 'Avatar Eight',
+      title: 'avatar_8'.tr(),
       imagePath: 'assets/images/Avatar_eight.png',
     ),
     AvatarModel(
-      title: 'Avatar Nine',
+      title: 'avatar_9'.tr(),
       imagePath: 'assets/images/Avatar_nine.png',
     ),
-    AvatarModel(title: 'Avatar Ten', imagePath: 'assets/images/Avatar_ten.png'),
+    AvatarModel(
+      title: 'avatar_10'.tr(),
+      imagePath: 'assets/images/Avatar_ten.png',
+    ),
   ];
   @override
   void dispose() {
@@ -89,7 +102,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           onPressed: () => Navigator.of(context).pushReplacementNamed('/login'),
         ),
         title: Text(
-          'Register',
+          'register'.tr(),
           style: Theme.of(
             context,
           ).textTheme.labelMedium?.copyWith(color: AppColors.yellow),
@@ -156,14 +169,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     },
                   ),
                 ),
+
                 const SizedBox(height: 15),
                 DefualtTextFormFiled(
                   controller: nameController,
-                  hintText: 'Name',
+                  hintText: 'name'.tr(),
                   prefixIcon: 'Name',
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your name';
+                      return 'enter_name'.tr();
                     }
                     return null;
                   },
@@ -171,11 +185,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 15),
                 DefualtTextFormFiled(
                   controller: emailController,
-                  hintText: 'Email',
+                  hintText: 'email'.tr(),
                   prefixIcon: 'email',
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your email';
+                      return 'enter_email'.tr();
                     }
                     return null;
                   },
@@ -183,12 +197,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 15),
                 DefualtTextFormFiled(
                   controller: passwordController,
-                  hintText: 'Password',
+                  hintText: 'password'.tr(),
                   prefixIcon: 'password',
                   isPassword: true,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your password';
+                      return 'enter_password'.tr();
                     }
                     return null;
                   },
@@ -196,15 +210,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 15),
                 DefualtTextFormFiled(
                   controller: confirmPasswordController,
-                  hintText: 'Confirm Password',
+                  hintText: 'confirm_password'.tr(),
                   prefixIcon: 'password',
                   isPassword: true,
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please confirm your password';
+                      return 'enter_confirm_password'.tr();
                     }
                     if (value != passwordController.text) {
-                      return 'Passwords do not match';
+                      return 'passwords_not_match'.tr();
                     }
                     return null;
                   },
@@ -212,21 +226,21 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const SizedBox(height: 15),
                 DefualtTextFormFiled(
                   controller: PhoneController,
-                  hintText: 'Phone',
+                  hintText: 'phone'.tr(),
                   prefixIcon: 'phone',
                   validator: (value) {
                     if (value == null || value.isEmpty) {
-                      return 'Please enter your phone number';
+                      return 'enter_phone'.tr();
                     }
                     if (!RegExp(r'^\d{11}$').hasMatch(value)) {
-                      return 'Please enter a valid 11-digit phone number';
+                      return 'enter_valid_phone'.tr();
                     }
                     return null;
                   },
                 ),
                 const SizedBox(height: 15),
                 Defaultelevatedbutton(
-                  title: 'Create Account',
+                  title: 'create_account'.tr(),
                   onPressed: () {
                     if (formKey.currentState!.validate()) {
                       register();
@@ -238,7 +252,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Don\'t Have Account?',
+                      'already_have_account'.tr(),
                       style: theme.textTheme.bodySmall?.copyWith(
                         fontWeight: FontWeight.w400,
                         fontSize: 14,
@@ -253,7 +267,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       onPressed: () =>
                           Navigator.of(context).pushReplacementNamed('/login'),
                       child: Text(
-                        'Login',
+                        'login'.tr(),
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.bold,
                           color: AppColors.yellow,
@@ -264,12 +278,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 Center(
                   child: AnimatedToggleSwitch<bool>.dual(
-                    current: isArabic,
+                    current: context.locale.languageCode == 'ar',
                     first: false,
                     second: true,
                     spacing: 0.0,
                     height: 50.0,
-
                     indicatorSize: const Size(55, 50),
                     style: const ToggleStyle(
                       borderColor: AppColors.yellow,
@@ -292,11 +305,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         fit: BoxFit.cover,
                       ),
                     ),
-
-                    onChanged: (index) {
-                      isArabic = index;
-                      setState(() {});
-                      // Handle toggle switch change
+                    onChanged: (isArabic) async {
+                      if (isArabic) {
+                        await context.setLocale(const Locale('ar'));
+                      } else {
+                        await context.setLocale(const Locale('en'));
+                      }
                     },
                   ),
                 ),

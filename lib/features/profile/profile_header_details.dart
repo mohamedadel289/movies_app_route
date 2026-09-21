@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -64,9 +65,9 @@ class ProfileHeader extends StatelessWidget {
                 ],
               ),
               const Spacer(),
-              _buildHeaderCount('$watchListCount', 'Wish List'),
+              _buildHeaderCount('$watchListCount', 'watch_list'.tr()),
               SizedBox(width: 32.w),
-              _buildHeaderCount('$historyCount', 'History'),
+              _buildHeaderCount('$historyCount', 'history'.tr()),
             ],
           ),
           SizedBox(height: 20.h),
@@ -85,7 +86,7 @@ class ProfileHeader extends StatelessWidget {
                   onPressed: () =>
                       Navigator.pushNamed(context, AppRoutes.updateProfile),
                   child: Text(
-                    'Edit Profile',
+                    'edit_profile'.tr(),
                     style: TextStyle(
                       color: AppColors.primaryDark,
                       fontSize: 15.sp,
@@ -117,7 +118,7 @@ class ProfileHeader extends StatelessWidget {
                     size: 18,
                   ),
                   label: Text(
-                    'Exit',
+                    'exit'.tr(),
                     style: TextStyle(
                       color: Colors.white,
                       fontSize: 15.sp,

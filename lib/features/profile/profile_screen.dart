@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movies_app/core/theme/app_theme.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
-
+import 'package:easy_localization/easy_localization.dart';
 import 'package:movies_app/features/profile/profile_header_details.dart';
 import 'package:movies_app/features/profile/profile_movie_card.dart';
 import 'package:movies_app/features/profile/profile_tabs_bar.dart';
@@ -33,7 +33,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             }
 
             final data = snapshot.data?.data() ?? {};
-            final String name = data['name'] ?? 'User';
+            final String name = data['name'] ?? 'default_user'.tr();
             final int avatarId = data['avatarId'] ?? 1;
             final List<dynamic> watchList = data['watchlist'] ?? [];
             final List<dynamic> history = data['history'] ?? [];
@@ -57,9 +57,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Expanded(
                   child: currentList.isEmpty
                       ? Center(
-                          child: Image.asset(
-                            'assets/images/empty_box.png',
-                            width: 130.w,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Image.asset(
+                                'assets/images/empty_box.png',
+                                width: 130.w,
+                              ),
+                              SizedBox(height: 12.h),
+                              Text(
+                                'no_movies_yet'.tr(),
+                                style: TextStyle(
+                                  color: Colors.white60,
+                                  fontSize: 14.sp,
+                                ),
+                              ),
+                            ],
                           ),
                         )
                       : GridView.builder(

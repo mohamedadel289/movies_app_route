@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movies_app/core/api/api_service.dart';
@@ -61,9 +62,9 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
     }
   }
 
-  Widget _buildSectionTitle(String title) {
+  Widget _buildSectionTitle(String key) {
     return Text(
-      title,
+      key.tr(),
       style: AppStyles.font20WhiteSemiBold.copyWith(fontSize: 18.sp),
     );
   }
@@ -90,7 +91,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
 
                   // Screen Shots
                   if (currentMovie.screenshots.isNotEmpty) ...[
-                    _buildSectionTitle('Screen Shots'),
+                    _buildSectionTitle('screen_shots'),
                     SizedBox(height: 12.h),
                     ...currentMovie.screenshots.map(
                       (url) => Padding(
@@ -100,7 +101,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                     ),
                     SizedBox(height: 14.h),
                   ] else if (isLoadingDetails) ...[
-                    _buildSectionTitle('Screen Shots'),
+                    _buildSectionTitle('screen_shots'),
                     SizedBox(height: 12.h),
                     const Center(
                       child: CircularProgressIndicator(color: AppColors.yellow),
@@ -110,7 +111,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
 
                   // Similar Movies
                   if (similarMovies.isNotEmpty) ...[
-                    _buildSectionTitle('Similar'),
+                    _buildSectionTitle('similar'),
                     SizedBox(height: 12.h),
                     GridView.builder(
                       padding: EdgeInsets.zero,
@@ -132,12 +133,12 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
                   ],
 
                   // Summary
-                  _buildSectionTitle('Summary'),
+                  _buildSectionTitle('summary'),
                   SizedBox(height: 8.h),
                   Text(
                     currentMovie.summary.isNotEmpty
                         ? currentMovie.summary
-                        : 'No summary available for this movie.',
+                        : 'no_summary'.tr(),
                     style: AppStyles.font14WhiteRegular.copyWith(
                       color: AppColors.textGrey,
                       height: 1.45,
@@ -149,7 +150,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
 
                   // Cast
                   if (currentMovie.cast.isNotEmpty) ...[
-                    _buildSectionTitle('Cast'),
+                    _buildSectionTitle('cast'),
                     SizedBox(height: 12.h),
                     ...currentMovie.cast.map(
                       (actor) => Padding(
@@ -162,7 +163,7 @@ class _MovieDetailsScreenState extends State<MovieDetailsScreen> {
 
                   // Genres
                   if (currentMovie.genres.isNotEmpty) ...[
-                    _buildSectionTitle('Genres'),
+                    _buildSectionTitle('genres'),
                     SizedBox(height: 12.h),
                     Wrap(
                       spacing: 10.w,
