@@ -27,7 +27,8 @@ dependencies:
 
   # State Management
   flutter_bloc: ^9.1.1
-
+  # Localization
+  easy_localization: ^3.0.8
   # Networking
   dio: ^5.4.0
 
@@ -54,3 +55,4 @@ flutter:
   assets:
     - assets/images/
     - assets/icons/
+    - assets/translations/

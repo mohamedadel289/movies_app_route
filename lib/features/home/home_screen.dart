@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -6,9 +7,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:movies_app/core/api/api_service.dart';
 import 'package:movies_app/core/routes/app_routes.dart';
 import 'package:movies_app/core/theme/app_theme.dart';
+import 'package:movies_app/features/home/action_movie_card.dart';
 import 'package:movies_app/features/home/home_cubit.dart';
 import 'package:movies_app/features/home/home_states.dart';
-
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -61,7 +62,7 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
           } else if (state is HomeErrorState) {
             return Center(
               child: Text(
-                'Failed to load movies: ${state.message}',
+                '${'failed_load_movies'.tr()}: ${state.message}',
                 style: const TextStyle(color: Colors.white70),
                 textAlign: TextAlign.center,
               ),
@@ -71,12 +72,16 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
             final actionMovies = state.actionMovies;
 
             if (featured.isEmpty) {
-              return const Center(
-                child: Text('No movies available', style: TextStyle(color: Colors.white)),
+              return Center(
+                child: Text(
+                  'no_movies_available'.tr(),
+                  style: const TextStyle(color: Colors.white),
+                ),
               );
             }
 
-            final currentFeatured = featured[_activePage.clamp(0, featured.length - 1)];
+            final currentFeatured =
+                featured[_activePage.clamp(0, featured.length - 1)];
 
             return SingleChildScrollView(
               padding: EdgeInsets.only(bottom: 110.h),
@@ -97,11 +102,12 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
                                 : currentFeatured.posterUrl,
                             fit: BoxFit.cover,
                             alignment: Alignment.topCenter,
-                            placeholder: (_, _) => const ColoredBox(color: AppColors.cardDark),
-                            errorWidget: (_, _, _) => const ColoredBox(color: AppColors.cardDark),
+                            placeholder: (_, _) =>
+                                const ColoredBox(color: AppColors.cardDark),
+                            errorWidget: (_, _, _) =>
+                                const ColoredBox(color: AppColors.cardDark),
                           ),
                         ),
-
                         Positioned.fill(
                           child: Container(
                             decoration: BoxDecoration(
@@ -120,11 +126,10 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
                             ),
                           ),
                         ),
-
                         Positioned(
                           top: 40.h,
                           child: Text(
-                            'Available Now',
+                            'available_now'.tr(),
                             style: GoogleFonts.satisfy(
                               color: AppColors.textWhite,
                               fontSize: 32.sp,
@@ -133,7 +138,6 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
                             ),
                           ),
                         ),
-
                         Positioned(
                           top: 90.h,
                           bottom: 95.h,
@@ -167,17 +171,23 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
                                     opacity: isSelected ? 1.0 : 0.6,
                                     child: Container(
                                       decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(20.r),
+                                        borderRadius: BorderRadius.circular(
+                                          20.r,
+                                        ),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: Colors.black.withValues(alpha: 0.4),
+                                            color: Colors.black.withValues(
+                                              alpha: 0.4,
+                                            ),
                                             blurRadius: 8,
                                             offset: const Offset(0, 4),
                                           ),
                                         ],
                                       ),
                                       child: ClipRRect(
-                                        borderRadius: BorderRadius.circular(20.r),
+                                        borderRadius: BorderRadius.circular(
+                                          20.r,
+                                        ),
                                         child: Stack(
                                           children: [
                                             Positioned.fill(
@@ -185,14 +195,18 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
                                                 imageUrl: movie.posterUrl,
                                                 fit: BoxFit.cover,
                                                 placeholder: (_, _) =>
-                                                    const ColoredBox(color: AppColors.cardDark),
-                                                errorWidget: (_, _, _) =>
-                                                    const ColoredBox(color: AppColors.cardDark),
+                                                    const ColoredBox(
+                                                      color: AppColors.cardDark,
+                                                    ),
+                                                errorWidget: (_, __, _) =>
+                                                    const ColoredBox(
+                                                      color: AppColors.cardDark,
+                                                    ),
                                               ),
                                             ),
-                                            Positioned(
+                                            PositionedDirectional(
                                               top: 8.h,
-                                              left: 8.w,
+                                              start: 8.w,
                                               child: Container(
                                                 padding: EdgeInsets.symmetric(
                                                   horizontal: 6.w,
@@ -201,17 +215,23 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
                                                 decoration: BoxDecoration(
                                                   color: AppColors.primaryDark
                                                       .withValues(alpha: 0.72),
-                                                  borderRadius: BorderRadius.circular(8.r),
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                        8.r,
+                                                      ),
                                                 ),
                                                 child: Row(
-                                                  mainAxisSize: MainAxisSize.min,
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
                                                   children: [
                                                     Text(
                                                       movie.rating,
                                                       style: TextStyle(
-                                                        color: AppColors.textWhite,
+                                                        color:
+                                                            AppColors.textWhite,
                                                         fontSize: 11.sp,
-                                                        fontWeight: FontWeight.bold,
+                                                        fontWeight:
+                                                            FontWeight.bold,
                                                       ),
                                                     ),
                                                     SizedBox(width: 3.w),
@@ -234,11 +254,10 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
                             },
                           ),
                         ),
-
                         Positioned(
                           bottom: 25.h,
                           child: Text(
-                            'Watch Now',
+                            'watch_now'.tr(),
                             style: GoogleFonts.satisfy(
                               color: AppColors.textWhite,
                               fontSize: 40.sp,
@@ -259,10 +278,13 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Action', style: AppStyles.font24WhiteBold),
+                        Text('action'.tr(), style: AppStyles.font24WhiteBold),
                         Row(
                           children: [
-                            Text('See More', style: AppStyles.font14YellowMedium),
+                            Text(
+                              'see_more'.tr(),
+                              style: AppStyles.font14YellowMedium,
+                            ),
                             SizedBox(width: 4.w),
                             Icon(
                               Icons.arrow_forward_ios,
@@ -286,82 +308,7 @@ class _HomeScreenBodyState extends State<_HomeScreenBody> {
                       itemCount: actionMovies.length,
                       separatorBuilder: (_, _) => SizedBox(width: 12.w),
                       itemBuilder: (context, index) {
-                        final movie = actionMovies[index];
-                        return GestureDetector(
-                          onTap: () {
-                            Navigator.pushNamed(
-                              context,
-                              AppRoutes.movieDetails,
-                              arguments: movie,
-                            );
-                          },
-                          child: SizedBox(
-                            width: 120.w,
-                            child: Container(
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(14.r),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.4),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: ClipRRect(
-                                borderRadius: BorderRadius.circular(14.r),
-                                child: Stack(
-                                  children: [
-                                    Positioned.fill(
-                                      child: CachedNetworkImage(
-                                        imageUrl: movie.posterUrl,
-                                        fit: BoxFit.cover,
-                                        placeholder: (_, _) =>
-                                            const ColoredBox(color: AppColors.cardDark),
-                                        errorWidget: (_, _, _) =>
-                                            const ColoredBox(color: AppColors.cardDark),
-                                      ),
-                                    ),
-                                    Positioned(
-                                      top: 8.h,
-                                      left: 8.w,
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 6.w,
-                                          vertical: 2.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.primaryDark
-                                              .withValues(alpha: 0.72),
-                                          borderRadius: BorderRadius.circular(8.r),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              movie.rating,
-                                              style: TextStyle(
-                                                color: AppColors.textWhite,
-                                                fontSize: 11.sp,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                            SizedBox(width: 3.w),
-                                            Icon(
-                                              Icons.star,
-                                              color: AppColors.yellow,
-                                              size: 12.sp,
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
+                        return ActionMovieCard(movie: actionMovies[index]);
                       },
                     ),
                   ),

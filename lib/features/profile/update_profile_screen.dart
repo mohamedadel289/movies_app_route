@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -8,6 +9,8 @@ import 'package:movies_app/core/widgets/UiUtils.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
 import 'package:movies_app/features/profile/avatar_picker_bottom_sheet.dart';
 import 'package:movies_app/features/profile/profile_text_field.dart';
+import 'package:movies_app/features/profile/update_avatar_section.dart';
+import 'package:movies_app/features/profile/update_profile_actions.dart';
 
 class UpdateProfileScreen extends StatefulWidget {
   const UpdateProfileScreen({super.key});
@@ -78,14 +81,12 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
     try {
       await FirebaseServices.forgetPassword(email: _userEmail);
       if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Password reset email sent successfully'),
-          ),
-        );
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('reset_email_sent'.tr())));
       }
     } catch (_) {
-      if (mounted) UiUtils.showErrorMessage('Error sending reset email');
+      if (mounted) UiUtils.showErrorMessage('error_reset_email'.tr());
     }
   }
 
@@ -109,7 +110,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
     } catch (_) {
       if (mounted) {
         Navigator.pop(context);
-        UiUtils.showErrorMessage('Failed to delete account');
+        UiUtils.showErrorMessage('delete_account_failed'.tr());
       }
     }
   }
@@ -124,7 +125,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
       );
       if (mounted) Navigator.pop(context);
     } catch (_) {
-      if (mounted) UiUtils.showErrorMessage('Failed to update profile');
+      if (mounted) UiUtils.showErrorMessage('update_profile_failed'.tr());
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -142,7 +143,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Pick Avatar',
+          'pick_avatar'.tr(),
           style: TextStyle(
             color: AppColors.yellow,
             fontSize: 16.sp,
@@ -157,28 +158,20 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             SizedBox(height: 20.h),
-            Center(
-              child: GestureDetector(
-                onTap: _showAvatarPickerSheet,
-                child: CircleAvatar(
-                  radius: 55.r,
-                  backgroundColor: Colors.transparent,
-                  backgroundImage: AssetImage(
-                    AvatarPickerSheet.getAvatarPath(_selectedAvatarId),
-                  ),
-                ),
-              ),
+            UpdateAvatarSection(
+              selectedAvatarId: _selectedAvatarId,
+              onTap: _showAvatarPickerSheet,
             ),
             SizedBox(height: 36.h),
             ProfileTextField(
               controller: _nameController,
-              hint: 'John Safwat',
+              hint: 'name_hint'.tr(),
               icon: Icons.person,
             ),
             SizedBox(height: 16.h),
             ProfileTextField(
               controller: _phoneController,
-              hint: '01200000000',
+              hint: 'phone_hint'.tr(),
               icon: Icons.phone,
               keyboardType: TextInputType.phone,
             ),
@@ -186,7 +179,7 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
             GestureDetector(
               onTap: _handlePasswordReset,
               child: Text(
-                'Reset Password',
+                'reset_password'.tr(),
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 14.sp,
@@ -195,57 +188,10 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
               ),
             ),
             SizedBox(height: 100.h),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.red,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  padding: EdgeInsets.symmetric(vertical: 14.h),
-                ),
-                onPressed: _handleDeleteAccount,
-                child: Text(
-                  'Delete Account',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 16.sp,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-            SizedBox(height: 14.h),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.yellow,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  padding: EdgeInsets.symmetric(vertical: 14.h),
-                ),
-                onPressed: _isLoading ? null : _handleUpdateProfile,
-                child: _isLoading
-                    ? const SizedBox(
-                        height: 20,
-                        width: 20,
-                        child: CircularProgressIndicator(
-                          color: Colors.black,
-                          strokeWidth: 2,
-                        ),
-                      )
-                    : Text(
-                        'Update Data',
-                        style: TextStyle(
-                          color: AppColors.primaryDark,
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-              ),
+            UpdateProfileActions(
+              isLoading: _isLoading,
+              onDeleteAccount: _handleDeleteAccount,
+              onUpdateProfile: _handleUpdateProfile,
             ),
             SizedBox(height: 24.h),
           ],

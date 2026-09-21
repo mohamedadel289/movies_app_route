@@ -9,6 +9,7 @@ import 'package:movies_app/core/widgets/defualt_text_form_filed.dart';
 import 'package:movies_app/core/widgets/firebase_services.dart';
 import 'package:movies_app/features/cubit/user_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -49,11 +50,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 40),
                   DefualtTextFormFiled(
                     controller: emailController,
-                    hintText: 'Email',
+                    hintText: 'email'.tr(),
                     prefixIcon: 'email',
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your email';
+                        return 'enter_email'.tr();
                       }
                       return null;
                     },
@@ -61,12 +62,12 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 22.5),
                   DefualtTextFormFiled(
                     controller: passwordController,
-                    hintText: 'Password',
+                    hintText: 'password'.tr(),
                     prefixIcon: 'password',
                     isPassword: true,
                     validator: (value) {
                       if (value == null || value.isEmpty) {
-                        return 'Please enter your password';
+                        return 'enter_password'.tr();
                       }
                       return null;
                     },
@@ -79,7 +80,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Navigator.of(context).pushNamed('/forget_password');
                       },
                       child: Text(
-                        'Forgot Password ?',
+                        'forgot_password'.tr(),
                         style: theme.textTheme.labelSmall?.copyWith(
                           fontWeight: FontWeight.w400,
                           color: AppColors.yellow,
@@ -89,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 20),
                   Defaultelevatedbutton(
-                    title: 'Login',
+                    title: 'login'.tr(),
                     onPressed: () {
                       if (formKey.currentState!.validate()) {
                         login();
@@ -102,7 +103,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Don\'t Have account?',
+                        'dont_have_account'.tr(),
                         style: theme.textTheme.bodySmall?.copyWith(
                           fontWeight: FontWeight.w400,
                           fontSize: 14,
@@ -118,7 +119,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           context,
                         ).pushReplacementNamed('/register'),
                         child: Text(
-                          'Create One',
+                          'create_one'.tr(),
                           style: theme.textTheme.labelSmall?.copyWith(
                             fontWeight: FontWeight.bold,
                             color: AppColors.yellow,
@@ -128,26 +129,26 @@ class _LoginScreenState extends State<LoginScreen> {
                     ],
                   ),
                   const SizedBox(height: 20),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 30.0),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 30.0),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Expanded(
+                        const Expanded(
                           child: Divider(color: AppColors.yellow, thickness: 1),
                         ),
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.0),
+                          padding: const EdgeInsets.symmetric(horizontal: 16.0),
                           child: Text(
-                            'OR',
-                            style: TextStyle(
+                            'or'.tr(),
+                            style: const TextStyle(
                               color: AppColors.yellow,
                               fontSize: 16,
                               fontWeight: FontWeight.w400,
                             ),
                           ),
                         ),
-                        Expanded(
+                        const Expanded(
                           child: Divider(color: AppColors.yellow, thickness: 1),
                         ),
                       ],
@@ -168,9 +169,9 @@ class _LoginScreenState extends State<LoginScreen> {
                       width: 24,
                       height: 24,
                     ),
-                    label: const Text(
-                      'Login with Google',
-                      style: TextStyle(
+                    label: Text(
+                      'login_with_google'.tr(),
+                      style: const TextStyle(
                         color: AppColors.borderGrey,
                         fontSize: 16,
                         fontWeight: FontWeight.w400,
@@ -180,12 +181,11 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 20),
                   Center(
                     child: AnimatedToggleSwitch<bool>.dual(
-                      current: isArabic,
+                      current: context.locale.languageCode == 'ar',
                       first: false,
                       second: true,
                       spacing: 0.0,
                       height: 50.0,
-
                       indicatorSize: const Size(55, 50),
                       style: const ToggleStyle(
                         borderColor: AppColors.yellow,
@@ -212,11 +212,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           fit: BoxFit.cover,
                         ),
                       ),
-
-                      onChanged: (index) {
-                        isArabic = index;
-                        setState(() {});
-                        // Handle toggle switch change
+                      onChanged: (isArabic) async {
+                        if (isArabic) {
+                          await context.setLocale(const Locale('ar'));
+                        } else {
+                          await context.setLocale(const Locale('en'));
+                        }
                       },
                     ),
                   ),
@@ -266,4 +267,3 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 }
-

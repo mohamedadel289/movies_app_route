@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../core/theme/app_theme.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class BottomNavBar extends StatelessWidget {
   final int selectedIndex;
@@ -38,10 +39,10 @@ class BottomNavBar extends StatelessWidget {
           showSelectedLabels: false,
           showUnselectedLabels: false,
           items: [
-            _buildNavItem('assets/icons/home.svg', 0, 'Home'),
-            _buildNavItem('assets/icons/search.svg', 1, 'Search'),
-            _buildNavItem('assets/icons/explore.svg', 2, 'Browse'),
-            _buildNavItem('assets/icons/profile.svg', 3, 'Profile'),
+            _buildNavItem('assets/icons/home.svg', 0, 'home'.tr()),
+            _buildNavItem('assets/icons/search.svg', 1, 'search'.tr()),
+            _buildNavItem('assets/icons/explore.svg', 2, 'browse'.tr()),
+            _buildNavItem('assets/icons/profile.svg', 3, 'profile'.tr()),
           ],
         ),
       ),

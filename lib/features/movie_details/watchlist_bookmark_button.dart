@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:movies_app/core/models/movie.dart';
 import 'package:movies_app/core/theme/app_theme.dart';
@@ -22,6 +23,9 @@ class WatchlistBookmarkButton extends StatelessWidget {
         );
 
         return IconButton(
+          tooltip: isFavorite
+              ? 'remove_from_watchlist'.tr()
+              : 'add_to_watchlist'.tr(),
           icon: Icon(
             isFavorite ? Icons.bookmark : Icons.bookmark_border,
             color: isFavorite ? AppColors.yellow : Colors.white,
