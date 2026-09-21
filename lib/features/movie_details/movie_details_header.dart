@@ -1,32 +1,44 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../core/theme/app_theme.dart';
+import 'package:movies_app/core/models/movie.dart';
+import 'package:movies_app/core/theme/app_theme.dart';
+import 'package:movies_app/features/movie_details/stat_badge_item.dart';
+import 'package:movies_app/features/movie_details/watchlist_bookmark_button.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class MovieDetailsHeader extends StatelessWidget {
   final VoidCallback onWatchPressed;
   final VoidCallback onPlayPressed;
+  final Movie movie;
 
   const MovieDetailsHeader({
     super.key,
     required this.onWatchPressed,
     required this.onPlayPressed,
+    required this.movie,
   });
 
   @override
   Widget build(BuildContext context) {
+    final String imageUrl = movie.largeCoverImage.isNotEmpty
+        ? movie.largeCoverImage
+        : movie.posterUrl;
+
     return Column(
       children: [
-        // Top Poster with Buttons
         Stack(
           children: [
             Container(
               height: 440.h,
               width: double.infinity,
               color: AppColors.cardDark,
-              child: Image.asset(
-                'assets/images/poster_placeholder.png', // استبدلها بصورتك
+              child: CachedNetworkImage(
+                imageUrl: imageUrl,
                 fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
+                placeholder: (_, _) =>
+                    const ColoredBox(color: AppColors.cardDark),
+                errorWidget: (_, _, _) => Container(
                   color: AppColors.cardDark,
                   child: Icon(
                     Icons.movie_creation_outlined,
@@ -36,7 +48,6 @@ class MovieDetailsHeader extends StatelessWidget {
                 ),
               ),
             ),
-            // Gradient Overlay
             Positioned.fill(
               child: Container(
                 decoration: BoxDecoration(
@@ -44,16 +55,16 @@ class MovieDetailsHeader extends StatelessWidget {
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
-                      Colors.black.withValues(alpha: 0.7),
+                      Colors.black.withValues(alpha: 0.6),
                       Colors.transparent,
+                      AppColors.primaryDark.withValues(alpha: 0.8),
                       AppColors.primaryDark,
                     ],
-                    stops: const [0.0, 0.5, 1.0],
+                    stops: const [0.0, 0.45, 0.8, 1.0],
                   ),
                 ),
               ),
             ),
-            // Top Nav Icons
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
@@ -67,18 +78,11 @@ class MovieDetailsHeader extends StatelessWidget {
                       ),
                       onPressed: () => Navigator.pop(context),
                     ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.bookmark,
-                        color: AppColors.textWhite,
-                      ),
-                      onPressed: () {},
-                    ),
+                    WatchlistBookmarkButton(movie: movie),
                   ],
                 ),
               ),
             ),
-            // Center Yellow Play Button
             Positioned.fill(
               child: Center(
                 child: GestureDetector(
@@ -100,7 +104,6 @@ class MovieDetailsHeader extends StatelessWidget {
                 ),
               ),
             ),
-            // Movie Title & Year
             Positioned(
               left: 20.w,
               right: 20.w,
@@ -108,8 +111,10 @@ class MovieDetailsHeader extends StatelessWidget {
               child: Column(
                 children: [
                   Text(
-                    'Doctor Strange in the Multiverse\nof Madness',
+                    movie.title,
                     textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     style: AppStyles.font24WhiteBold.copyWith(
                       fontSize: 18.sp,
                       height: 1.2,
@@ -117,7 +122,7 @@ class MovieDetailsHeader extends StatelessWidget {
                   ),
                   SizedBox(height: 6.h),
                   Text(
-                    '2022',
+                    movie.year.isNotEmpty ? movie.year : 'not_available'.tr(),
                     style: AppStyles.font14WhiteRegular.copyWith(
                       color: AppColors.textGrey,
                     ),
@@ -127,13 +132,11 @@ class MovieDetailsHeader extends StatelessWidget {
             ),
           ],
         ),
-
         Padding(
           padding: EdgeInsets.symmetric(horizontal: 16.w),
           child: Column(
             children: [
               SizedBox(height: 12.h),
-              // Watch Button
               SizedBox(
                 width: double.infinity,
                 height: 46.h,
@@ -147,7 +150,7 @@ class MovieDetailsHeader extends StatelessWidget {
                   ),
                   onPressed: onWatchPressed,
                   child: Text(
-                    'Watch',
+                    'watch'.tr(),
                     style: AppStyles.font20WhiteSemiBold.copyWith(
                       fontSize: 16.sp,
                     ),
@@ -155,47 +158,32 @@ class MovieDetailsHeader extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 14.h),
-              // Stats Row (Likes, Duration, Rating)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  _buildStatBadge(Icons.favorite, AppColors.yellow, '15'),
-                  _buildStatBadge(
-                    Icons.access_time_filled,
-                    AppColors.yellow,
-                    '90',
+                  const StatBadgeItem(
+                    icon: Icons.favorite,
+                    iconColor: AppColors.yellow,
+                    text: '15',
                   ),
-                  _buildStatBadge(Icons.star, AppColors.yellow, '7.6'),
+                  StatBadgeItem(
+                    icon: Icons.access_time_filled,
+                    iconColor: AppColors.yellow,
+                    text: movie.runtime > 0
+                        ? '${movie.runtime} ${'min'.tr()}'
+                        : 'not_available'.tr(),
+                  ),
+                  StatBadgeItem(
+                    icon: Icons.star,
+                    iconColor: AppColors.yellow,
+                    text: movie.rating,
+                  ),
                 ],
               ),
             ],
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildStatBadge(IconData icon, Color iconColor, String text) {
-    return Container(
-      width: 95.w,
-      height: 38.h,
-      decoration: BoxDecoration(
-        color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(icon, color: iconColor, size: 18.sp),
-          SizedBox(width: 8.w),
-          Text(
-            text,
-            style: AppStyles.font14WhiteRegular.copyWith(
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

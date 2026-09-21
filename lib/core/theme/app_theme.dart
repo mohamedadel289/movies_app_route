@@ -11,6 +11,8 @@ class AppColors {
   // Accents
   static const Color yellow = Color(0xFFF6BD00);
   static const Color red = Color(0xFFE82626);
+  static const Color green = Color(0xFF00C853);
+  static const Color white = Color(0xFFFFFFFF);
 
   // Texts
   static const Color textWhite = Color(0xFFFFFFFF);
@@ -24,15 +26,21 @@ class AppColors {
 
 class AppStyles {
   // Onboarding Main Title (36px, w500, Inter)
-  static TextStyle font36WhiteMedium = GoogleFonts.inter(
+  static TextStyle get font36WhiteMedium => GoogleFonts.inter(
     fontSize: 36.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.textWhite,
+    height: 1.0,
+  );
+  static TextStyle get font40WhiteMedium => GoogleFonts.inter(
+    fontSize: 40.sp,
     fontWeight: FontWeight.w500,
     color: AppColors.textWhite,
     height: 1.0,
   );
 
   // Section / Page Title (24px, w700 Bold, Inter)
-  static TextStyle font24WhiteBold = GoogleFonts.inter(
+  static TextStyle get font24WhiteBold => GoogleFonts.inter(
     fontSize: 24.sp,
     fontWeight: FontWeight.w700,
     color: AppColors.textWhite,
@@ -40,14 +48,14 @@ class AppStyles {
   );
 
   // Buttons: Explore Now, Next, Back (20px, w600 SemiBold, Inter)
-  static TextStyle font20BlackSemiBold = GoogleFonts.inter(
+  static TextStyle get font20BlackSemiBold => GoogleFonts.inter(
     fontSize: 20.sp,
     fontWeight: FontWeight.w600,
     color: AppColors.primaryDark,
     height: 1.0,
   );
 
-  static TextStyle font20WhiteSemiBold = GoogleFonts.inter(
+  static TextStyle get font20WhiteSemiBold => GoogleFonts.inter(
     fontSize: 20.sp,
     fontWeight: FontWeight.w600,
     color: AppColors.textWhite,
@@ -55,7 +63,7 @@ class AppStyles {
   );
 
   // Onboarding Subtitle / Description (20px, w400 Regular, Inter, 60% White)
-  static TextStyle font20White60Regular = GoogleFonts.inter(
+  static TextStyle get font20White60Regular => GoogleFonts.inter(
     fontSize: 20.sp,
     fontWeight: FontWeight.w400,
     color: AppColors.textWhite60,
@@ -63,7 +71,7 @@ class AppStyles {
   );
 
   // Onboarding Subtitle Variant (100% line height)
-  static TextStyle font20WhiteRegular = GoogleFonts.inter(
+  static TextStyle get font20WhiteRegular => GoogleFonts.inter(
     fontSize: 20.sp,
     fontWeight: FontWeight.w400,
     color: AppColors.textWhite,
@@ -71,7 +79,7 @@ class AppStyles {
   );
 
   // Inputs & TextFields (15px, w400 Regular, Roboto)
-  static TextStyle font15WhiteRegularRoboto = GoogleFonts.roboto(
+  static TextStyle get font15WhiteRegularRoboto => GoogleFonts.roboto(
     fontSize: 15.sp,
     fontWeight: FontWeight.w400,
     color: AppColors.textWhite,
@@ -79,7 +87,7 @@ class AppStyles {
   );
 
   // Tabs: Adventure, Watch List (14px - 16px, Regular/Medium, Inter)
-  static TextStyle font14WhiteRegular = GoogleFonts.inter(
+  static TextStyle get font14WhiteRegular => GoogleFonts.inter(
     fontSize: 14.sp,
     fontWeight: FontWeight.w400,
     color: AppColors.textWhite,
@@ -89,6 +97,11 @@ class AppStyles {
     fontSize: 14.sp,
     fontWeight: FontWeight.w500,
     color: AppColors.yellow,
+  );
+  static TextStyle font16WhiteMedium = GoogleFonts.inter(
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.textWhite,
   );
 }
 
@@ -113,6 +126,34 @@ class AppTheme {
         bodyMedium: AppStyles.font15WhiteRegularRoboto,
         bodySmall: AppStyles.font14WhiteRegular,
         labelLarge: AppStyles.font20BlackSemiBold,
+        labelMedium: AppStyles.font16WhiteMedium,
+        labelSmall: AppStyles.font14YellowMedium,
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        hintStyle: AppStyles.font15WhiteRegularRoboto,
+        labelStyle: AppStyles.font15WhiteRegularRoboto,
+        filled: true,
+        fillColor: AppColors.cardDark,
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: AppColors.cardDark),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: AppColors.cardDark),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: AppColors.cardDark),
+        ),
+        errorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: AppColors.red),
+        ),
+        focusedErrorBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(15),
+          borderSide: const BorderSide(color: AppColors.red),
+        ),
       ),
       bottomNavigationBarTheme: const BottomNavigationBarThemeData(
         backgroundColor: AppColors.secondaryDark,

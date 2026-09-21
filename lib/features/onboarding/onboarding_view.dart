@@ -125,8 +125,7 @@ class _OnboardingViewState extends State<OnboardingView> {
                   end: Alignment.bottomCenter,
                   colors: [
                     Colors.transparent,
-
-                    AppColors.primaryDark.withValues(alpha: 0.2),
+                    const Color.fromRGBO(18, 19, 18, 1).withValues(alpha: 0.2),
                     AppColors.primaryDark.withValues(alpha: 0.85),
                     AppColors.primaryDark,
                   ],

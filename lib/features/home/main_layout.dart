@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:movies_app/features/home/home_screen.dart';
 import '../../core/theme/app_theme.dart';
+import '../browse/browse_screen.dart';
 import '../profile/profile_screen.dart';
+import '../search/search_screen.dart';
 import 'bottom_nav_bar.dart';
 
 class MainLayout extends StatefulWidget {
@@ -14,21 +17,9 @@ class _MainLayoutState extends State<MainLayout> {
   int _currentIndex = 0;
 
   final List<Widget> _screens = const [
-    Scaffold(
-      body: Center(
-        child: Text('Home', style: TextStyle(color: Colors.white)),
-      ),
-    ),
-    Scaffold(
-      body: Center(
-        child: Text('Search', style: TextStyle(color: Colors.white)),
-      ),
-    ),
-    Scaffold(
-      body: Center(
-        child: Text('Browse', style: TextStyle(color: Colors.white)),
-      ),
-    ),
+   HomeScreen(),
+    SearchScreen(),
+    BrowseScreen(),
     ProfileScreen(),
   ];
 

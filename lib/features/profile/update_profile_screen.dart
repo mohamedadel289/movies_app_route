@@ -1,7 +1,16 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../core/theme/app_theme.dart';
-import 'avatar_picker_bottom_sheet.dart';
+import 'package:movies_app/core/routes/app_routes.dart';
+import 'package:movies_app/core/theme/app_theme.dart';
+import 'package:movies_app/core/widgets/UiUtils.dart';
+import 'package:movies_app/core/widgets/firebase_services.dart';
+import 'package:movies_app/features/profile/avatar_picker_bottom_sheet.dart';
+import 'package:movies_app/features/profile/profile_text_field.dart';
+import 'package:movies_app/features/profile/update_avatar_section.dart';
+import 'package:movies_app/features/profile/update_profile_actions.dart';
 
 class UpdateProfileScreen extends StatefulWidget {
   const UpdateProfileScreen({super.key});
@@ -11,13 +20,40 @@ class UpdateProfileScreen extends StatefulWidget {
 }
 
 class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
-  int _selectedAvatarIndex = 1;
-  final TextEditingController _nameController = TextEditingController(
-    text: 'John Safwat',
-  );
-  final TextEditingController _phoneController = TextEditingController(
-    text: '01200000000',
-  );
+  late final TextEditingController _nameController;
+  late final TextEditingController _phoneController;
+  int _selectedAvatarId = 1;
+  bool _isLoading = false;
+  String _userEmail = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController();
+    _phoneController = TextEditingController();
+    _loadCurrentUserData();
+  }
+
+  Future<void> _loadCurrentUserData() async {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
+    if (uid == null) return;
+
+    final doc = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .get();
+    if (doc.exists && doc.data() != null) {
+      final data = doc.data()!;
+      if (mounted) {
+        setState(() {
+          _nameController.text = data['name'] ?? '';
+          _phoneController.text = data['phone'] ?? '';
+          _selectedAvatarId = data['avatarId'] ?? 1;
+          _userEmail = data['email'] ?? '';
+        });
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -26,14 +62,73 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
     super.dispose();
   }
 
-  void _openAvatarPicker() {
-    AvatarPickerBottomSheet.show(
+  void _showAvatarPickerSheet() {
+    showModalBottomSheet(
       context: context,
-      selectedAvatarIndex: _selectedAvatarIndex,
-      onAvatarSelected: (newIndex) {
-        setState(() => _selectedAvatarIndex = newIndex);
-      },
+      backgroundColor: const Color(0xFF212121),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20.r)),
+      ),
+      builder: (_) => AvatarPickerSheet(
+        selectedAvatarId: _selectedAvatarId,
+        onAvatarSelected: (newId) => setState(() => _selectedAvatarId = newId),
+      ),
     );
+  }
+
+  Future<void> _handlePasswordReset() async {
+    if (_userEmail.isEmpty) return;
+    try {
+      await FirebaseServices.forgetPassword(email: _userEmail);
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('reset_email_sent'.tr())));
+      }
+    } catch (_) {
+      if (mounted) UiUtils.showErrorMessage('error_reset_email'.tr());
+    }
+  }
+
+  Future<void> _handleDeleteAccount() async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const Center(
+        child: CircularProgressIndicator(color: AppColors.yellow),
+      ),
+    );
+
+    try {
+      await FirebaseServices.deleteAccount();
+      if (mounted) {
+        Navigator.pop(context);
+        Navigator.of(
+          context,
+        ).pushNamedAndRemoveUntil(AppRoutes.login, (route) => false);
+      }
+    } catch (_) {
+      if (mounted) {
+        Navigator.pop(context);
+        UiUtils.showErrorMessage('delete_account_failed'.tr());
+      }
+    }
+  }
+
+  Future<void> _handleUpdateProfile() async {
+    setState(() => _isLoading = true);
+    try {
+      await FirebaseServices.updateProfile(
+        name: _nameController.text.trim(),
+        phone: _phoneController.text.trim(),
+        avatarId: _selectedAvatarId,
+      );
+      if (mounted) Navigator.pop(context);
+    } catch (_) {
+      if (mounted) UiUtils.showErrorMessage('update_profile_failed'.tr());
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   @override
@@ -48,149 +143,58 @@ class _UpdateProfileScreenState extends State<UpdateProfileScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Pick Avatar',
-          style: AppStyles.font14YellowMedium.copyWith(fontSize: 16.sp),
+          'pick_avatar'.tr(),
+          style: TextStyle(
+            color: AppColors.yellow,
+            fontSize: 16.sp,
+            fontWeight: FontWeight.bold,
+          ),
         ),
         centerTitle: true,
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
-          child: Column(
-            children: [
-              SizedBox(height: 20.h),
-
-              // Current Avatar
-              GestureDetector(
-                onTap: _openAvatarPicker,
-                child: CircleAvatar(
-                  radius: 55.r,
-                  backgroundColor: AppColors.cardDark,
-                  child: ClipOval(
-                    child: Image.asset(
-                      'assets/images/avatar_$_selectedAvatarIndex.png',
-                      width: 110.r,
-                      height: 110.r,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => Icon(
-                        Icons.person,
-                        size: 60.sp,
-                        color: AppColors.yellow,
-                      ),
-                    ),
-                  ),
+      body: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(height: 20.h),
+            UpdateAvatarSection(
+              selectedAvatarId: _selectedAvatarId,
+              onTap: _showAvatarPickerSheet,
+            ),
+            SizedBox(height: 36.h),
+            ProfileTextField(
+              controller: _nameController,
+              hint: 'name_hint'.tr(),
+              icon: Icons.person,
+            ),
+            SizedBox(height: 16.h),
+            ProfileTextField(
+              controller: _phoneController,
+              hint: 'phone_hint'.tr(),
+              icon: Icons.phone,
+              keyboardType: TextInputType.phone,
+            ),
+            SizedBox(height: 14.h),
+            GestureDetector(
+              onTap: _handlePasswordReset,
+              child: Text(
+                'reset_password'.tr(),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w400,
                 ),
               ),
-
-              SizedBox(height: 32.h),
-
-              // Inputs
-              _buildInputField(
-                controller: _nameController,
-                icon: Icons.person,
-                hint: 'Name',
-              ),
-              SizedBox(height: 16.h),
-              _buildInputField(
-                controller: _phoneController,
-                icon: Icons.phone,
-                hint: 'Phone Number',
-              ),
-
-              SizedBox(height: 12.h),
-
-              // Reset Password Link
-              Align(
-                alignment: Alignment.centerLeft,
-                child: TextButton(
-                  onPressed: () {},
-                  child: Text(
-                    'Reset Password',
-                    style: AppStyles.font20WhiteSemiBold.copyWith(
-                      fontSize: 14.sp,
-                      color: AppColors.textWhite,
-                    ),
-                  ),
-                ),
-              ),
-
-              const Spacer(),
-
-              // Delete Account Button
-              SizedBox(
-                width: double.infinity,
-                height: 48.h,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.red,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                  ),
-                  onPressed: () {},
-                  child: Text(
-                    'Delete Account',
-                    style: AppStyles.font20WhiteSemiBold.copyWith(
-                      fontSize: 16.sp,
-                    ),
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 12.h),
-
-              // Update Data Button
-              SizedBox(
-                width: double.infinity,
-                height: 48.h,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.yellow,
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                  ),
-                  onPressed: () {},
-                  child: Text(
-                    'Update Data',
-                    style: AppStyles.font20BlackSemiBold.copyWith(
-                      fontSize: 16.sp,
-                    ),
-                  ),
-                ),
-              ),
-
-              SizedBox(height: 16.h),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInputField({
-    required TextEditingController controller,
-    required IconData icon,
-    required String hint,
-  }) {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.cardDark,
-        borderRadius: BorderRadius.circular(14.r),
-      ),
-      child: TextField(
-        controller: controller,
-        style: AppStyles.font14WhiteRegular,
-        decoration: InputDecoration(
-          prefixIcon: Icon(icon, color: AppColors.textWhite, size: 20.sp),
-          hintText: hint,
-          hintStyle: AppStyles.font14WhiteRegular.copyWith(
-            color: AppColors.textMuted,
-          ),
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(vertical: 14.h),
+            ),
+            SizedBox(height: 100.h),
+            UpdateProfileActions(
+              isLoading: _isLoading,
+              onDeleteAccount: _handleDeleteAccount,
+              onUpdateProfile: _handleUpdateProfile,
+            ),
+            SizedBox(height: 24.h),
+          ],
         ),
       ),
     );
