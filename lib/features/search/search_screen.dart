@@ -6,6 +6,7 @@ import 'package:movies_app/core/models/movie.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/empty_movies_view.dart';
 import '../../core/widgets/movies_grid.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class SearchScreen extends StatefulWidget {
   const SearchScreen({super.key});
@@ -35,7 +36,7 @@ class _SearchScreenState extends State<SearchScreen> {
           children: [
             Padding(
               padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-              child: Text('Search', style: AppStyles.font20WhiteSemiBold),
+              child: Text('search'.tr(), style: AppStyles.font20WhiteSemiBold),
             ),
             SizedBox(height: 16.h),
             Padding(
@@ -91,7 +92,7 @@ class _SearchScreenState extends State<SearchScreen> {
         decoration: InputDecoration(
           isDense: true,
           border: InputBorder.none,
-          hintText: 'Search',
+          hintText: 'search_hint'.tr(),
           hintStyle: AppStyles.font15WhiteRegularRoboto.copyWith(
             color: AppColors.textGrey,
           ),
@@ -103,7 +104,10 @@ class _SearchScreenState extends State<SearchScreen> {
               height: 18.r,
             ),
           ),
-          prefixIconConstraints: BoxConstraints(minWidth: 46.w, minHeight: 46.h),
+          prefixIconConstraints: BoxConstraints(
+            minWidth: 46.w,
+            minHeight: 46.h,
+          ),
           contentPadding: EdgeInsets.symmetric(vertical: 14.h),
         ),
       ),

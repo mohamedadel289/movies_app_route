@@ -45,9 +45,9 @@ class ProfileMovieCard extends StatelessWidget {
               errorBuilder: (_, __, ___) =>
                   Container(color: AppColors.cardDark),
             ),
-            Positioned(
+            PositionedDirectional(
               top: 6.h,
-              left: 6.w,
+              start: 6.w,
               child: Container(
                 padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
                 decoration: BoxDecoration(

@@ -5,6 +5,7 @@ import 'package:movies_app/core/models/movie.dart';
 import 'package:movies_app/core/theme/app_theme.dart';
 import 'package:movies_app/features/movie_details/stat_badge_item.dart';
 import 'package:movies_app/features/movie_details/watchlist_bookmark_button.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class MovieDetailsHeader extends StatelessWidget {
   final VoidCallback onWatchPressed;
@@ -121,7 +122,7 @@ class MovieDetailsHeader extends StatelessWidget {
                   ),
                   SizedBox(height: 6.h),
                   Text(
-                    movie.year.isNotEmpty ? movie.year : 'N/A',
+                    movie.year.isNotEmpty ? movie.year : 'not_available'.tr(),
                     style: AppStyles.font14WhiteRegular.copyWith(
                       color: AppColors.textGrey,
                     ),
@@ -149,7 +150,7 @@ class MovieDetailsHeader extends StatelessWidget {
                   ),
                   onPressed: onWatchPressed,
                   child: Text(
-                    'Watch',
+                    'watch'.tr(),
                     style: AppStyles.font20WhiteSemiBold.copyWith(
                       fontSize: 16.sp,
                     ),
@@ -168,7 +169,9 @@ class MovieDetailsHeader extends StatelessWidget {
                   StatBadgeItem(
                     icon: Icons.access_time_filled,
                     iconColor: AppColors.yellow,
-                    text: movie.runtime > 0 ? '${movie.runtime} m' : 'N/A',
+                    text: movie.runtime > 0
+                        ? '${movie.runtime} ${'min'.tr()}'
+                        : 'not_available'.tr(),
                   ),
                   StatBadgeItem(
                     icon: Icons.star,

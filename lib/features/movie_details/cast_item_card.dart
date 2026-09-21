@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:movies_app/core/models/movie.dart';
 import 'package:movies_app/core/theme/app_theme.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class CastItemCard extends StatelessWidget {
   final CastMember actor;
@@ -53,7 +54,7 @@ class CastItemCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Name : ${actor.name}',
+                  '${'name'.tr()} : ${actor.name}',
                   style: AppStyles.font14WhiteRegular.copyWith(
                     fontWeight: FontWeight.w600,
                     fontSize: 13.sp,
@@ -61,7 +62,7 @@ class CastItemCard extends StatelessWidget {
                 ),
                 SizedBox(height: 4.h),
                 Text(
-                  'Character : ${actor.characterName}',
+                  '${'character'.tr()} : ${actor.characterName}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppStyles.font14WhiteRegular.copyWith(

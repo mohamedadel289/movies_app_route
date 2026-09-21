@@ -4,6 +4,7 @@ import 'package:movies_app/core/api/api_service.dart';
 import 'package:movies_app/core/models/movie.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/movies_grid.dart';
+import 'package:easy_localization/easy_localization.dart';
 
 class BrowseScreen extends StatefulWidget {
   const BrowseScreen({super.key});
@@ -34,7 +35,7 @@ class _BrowseScreenState extends State<BrowseScreen> {
           children: [
             Padding(
               padding: EdgeInsets.fromLTRB(16.w, 12.h, 16.w, 0),
-              child: Text('Browse', style: AppStyles.font20WhiteSemiBold),
+              child: Text('browse'.tr(), style: AppStyles.font20WhiteSemiBold),
             ),
             SizedBox(height: 16.h),
             SizedBox(
@@ -47,7 +48,8 @@ class _BrowseScreenState extends State<BrowseScreen> {
                 itemBuilder: (context, index) {
                   final category = categories[index];
                   return _CategoryChip(
-                    label: category,
+                    // ن
+                    label: category.toLowerCase().tr(),
                     isSelected: category == _selectedCategory,
                     onTap: () {
                       setState(() {
@@ -76,8 +78,8 @@ class _BrowseScreenState extends State<BrowseScreen> {
                     return Center(
                       child: Text(
                         snapshot.hasError
-                            ? 'Failed to load movies'
-                            : 'No movies available',
+                            ? 'failed_load_movies'.tr()
+                            : 'no_movies_available'.tr(),
                         style: AppStyles.font14WhiteRegular,
                       ),
                     );
