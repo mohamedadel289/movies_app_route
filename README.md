@@ -1,17 +1,55 @@
-# movies_app
+# Movies App (Team Project)
 
-A new Flutter project.
+A cross-platform movie discovery and catalog mobile application built with **Flutter** and **Dart**. Users can browse categorized movies, search titles, inspect detailed movie metadata (cast, genres, ratings, screenshots, and similar movies), and manage persistent watchlists and user profiles backed by **Firebase**.
 
-## Getting Started
+## Features
 
-This project is a starting point for a Flutter application.
+- **Onboarding & Authentication:** Interactive onboarding flow plus secure Email/Password login, registration, and password reset powered by **Firebase Authentication**.
+- **Movie Discovery & Browsing:** Categorized movie feeds, featured carousels, genre filtering (`Browse`), and real-time movie search.
+- **Rich Movie Details:** Ratings, runtime/year stats, cast cards, screenshots gallery, genre chips, and similar movie recommendations.
+- **Watchlist & User Profile:** Persistent watchlist bookmarking, watch history, custom avatar picker, and profile editing backed by **Cloud Firestore**.
+- **Localization & Responsive UI:** Multi-language support (`easy_localization`) and adaptive layouts across screen sizes (`flutter_screenutil`).
 
-A few resources to get you started if this is your first Flutter project:
+## Built With
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- **Framework & Language:** Flutter, Dart
+- **State Management:** Bloc / Cubit (`flutter_bloc`), Provider
+- **Networking:** RESTful APIs, `dio`, `cached_network_image`
+- **Backend & Cloud:** Firebase Authentication, Cloud Firestore
+- **UI & Localization:** `flutter_screenutil`, `easy_localization`, `flutter_svg`, `google_fonts`
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Project Structure
+
+```text
+lib/
+├── core/
+│   ├── api/            # Dio REST API service
+│   ├── models/         # Movie data models
+│   ├── routes/         # App routing configuration
+│   ├── theme/          # App theme & colors
+│   └── widgets/        # Reusable shared UI & Firebase helpers
+├── features/
+│   ├── auth/           # Login, Register & Forgot Password screens
+│   ├── browse/         # Genre & category browsing
+│   ├── cubit/          # User state management (Cubit)
+│   ├── home/           # Home feed, HomeCubit & main navigation layout
+│   ├── models/         # User profile models
+│   ├── movie_details/  # Movie details, cast, screenshots & watchlist button
+│   ├── onboarding/     # Onboarding screens
+│   ├── profile/        # User profile, watchlist/history tabs & avatar editor
+│   ├── provider/       # User provider state
+│   ├── search/         # Movie search screen
+│   └── splash/         # Splash screen
+└── main.dart
+```
+
+## Run Locally
+
+1. Install dependencies:
+   ```bash
+   flutter pub get
+   ```
+2. Run the app:
+   ```bash
+   flutter run
+   ```
